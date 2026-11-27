@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Jeopardy Game Maker — Public</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#000000;
+    --surface:#0a0a0a;
+    --surface2:#111111;
+    --surface3:#1a1a1a;
+    --border:#262626;
+    --border2:#333333;
+    --text:#ffffff;
+    --muted:#a1a1a1;
+    --muted2:#666666;
+    --gold:#e8b93c;
+    --gold-dim:#8a6d1f;
+    --blue:#0f1e46;
+    --blue2:#16295e;
+    --blue-text:#dbe4ff;
+    --green:#2f9e5f;
+    --red:#e5484d;
+    --radius:10px;
+    --shadow:0 8px 30px rgba(0,0,0,.7), 0 2px 8px rgba(0,0,0,.6);
+    --shadow-sm:0 2px 8px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
+  body{font-family:"Roboto",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+  button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem}
+  button{font-family:inherit;cursor:pointer}
+  input,textarea,select{font-family:inherit}
+  ::selection{background:#fff;color:#000}
+
+  /* ---------- generic Material / Vercel controls ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;border-radius:8px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);padding:.5rem 1rem;font-size:.9rem;font-weight:500;line-height:1;transition:background .15s,border-color .15s,transform .1s;min-height:2.5rem}
+  .btn:hover{background:var(--surface3);border-color:#444}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:#fff;color:#000;border-color:#fff}
+  .btn.primary:hover{background:#e5e5e5}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:#000}
+  .btn.gold:hover{background:#f0c654}
+  .btn.danger{color:#ff8589;border-color:#3d1d1f}
+  .btn.danger:hover{background:#1c0b0c}
+  .btn.small{min-height:2.25rem;padding:.35rem .7rem;font-size:.82rem;border-radius:7px}
+  .btn.icon{width:2.5rem;padding:0;flex:none}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .field{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:.6rem .8rem;font-size:.95rem;outline:none;transition:border-color .15s, box-shadow .15s}
+  .field:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.14)}
+  .field::placeholder{color:var(--muted2)}
+  label.lbl{display:block;font-size:.78rem;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 .4rem}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-sm)}
+  .chip{display:inline-flex;align-items:center;gap:.3rem;border:1px solid var(--border2);border-radius:999px;padding:.15rem .6rem;font-size:.75rem;color:var(--muted);background:var(--surface2)}
+  .chip.gold{color:var(--gold);border-color:var(--gold-dim)}
+  svg.ic{width:18px;height:18px;flex:none}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:1180px;margin:0 auto;padding:1.25rem 1rem 4rem}
+  .topbar{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;padding:.9rem 0 1.1rem;border-bottom:1px solid var(--border);margin-bottom:1.25rem}
+  .brand{display:flex;align-items:center;gap:.7rem;min-width:0}
+  .brand .mark{width:38px;height:38px;border-radius:9px;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.25rem;box-shadow:var(--shadow-sm);flex:none}
+  .brand h1{font-size:1.15rem;margin:0;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand p{margin:.1rem 0 0;font-size:.8rem;color:var(--muted)}
+  .top-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+  .view{display:none}
+  .view.active{display:block;animation:viewIn .3s ease both}
+  @keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* ---------- library ---------- */
+  .lib-head{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;justify-content:space-between;margin-bottom:1rem}
+  .lib-head h2{margin:0;font-size:1.6rem;font-weight:700;letter-spacing:-.02em}
+  .lib-head p{margin:.3rem 0 0;color:var(--muted);font-size:.92rem;max-width:56ch}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem}
+  .game-card{padding:1.1rem;display:flex;flex-direction:column;gap:.6rem;transition:border-color .15s, transform .15s}
+  .game-card:hover{border-color:#3d3d3d;transform:translateY(-2px)}
+  .game-card h3{margin:0;font-size:1.08rem;font-weight:600;word-break:break-word}
+  .game-card .meta{display:flex;gap:.4rem;flex-wrap:wrap}
+  .game-card .actions{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:auto;padding-top:.4rem}
+  .empty{border:1px dashed var(--border2);border-radius:12px;padding:2.5rem 1.5rem;text-align:center;color:var(--muted)}
+  .empty h3{color:var(--text);margin:.4rem 0 .3rem;font-size:1.15rem}
+  .empty .actions{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+
+  /* ---------- editor ---------- */
+  .ed-toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:1rem}
+  .ed-toolbar .spacer{flex:1}
+  .title-input{font-size:1.5rem;font-weight:700;background:transparent;border:1px solid transparent;border-radius:8px;color:#fff;padding:.45rem .6rem;width:100%;outline:none;letter-spacing:-.02em}
+  .title-input:hover{border-color:var(--border)}
+  .title-input:focus{border-color:#fff;background:var(--surface)}
+  .board-scroll{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:.8rem;box-shadow:var(--shadow-sm)}
+  .ed-board{display:grid;gap:.45rem}
+  .cat-cell{display:flex;flex-direction:column;gap:.3rem;min-width:0}
+  .rowpts{min-width:0}
+  .clue-cell{min-width:0}
+  .cat-cell input{background:var(--blue);border:1px solid var(--blue2);color:#fff;text-align:center;font-weight:700;font-size:.82rem;border-radius:8px;padding:.55rem .3rem;width:100%;outline:none;text-transform:uppercase;letter-spacing:.02em;min-height:3rem}
+  .cat-cell input:focus{border-color:var(--gold)}
+  .cat-cell input::placeholder{color:#7d8fc4;text-transform:none;font-weight:500}
+  .rowpts{display:flex;flex-direction:column;gap:.3rem;align-items:stretch;justify-content:center}
+  .rowpts input{width:100%;background:var(--surface2);border:1px solid var(--border2);color:var(--gold);text-align:center;font-weight:700;border-radius:8px;padding:.4rem .1rem;outline:none;font-size:.9rem}
+  .rowpts .del{align-self:center}
+  .clue-cell{position:relative;background:var(--blue);border:1px solid var(--blue2);border-radius:8px;color:var(--gold);font-family:"Roboto Mono",monospace;font-weight:700;font-size:clamp(.95rem,2.4vw,1.5rem);min-height:4.2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;transition:background .15s,transform .1s;width:100%}
+  .clue-cell:hover{background:var(--blue2);transform:translateY(-1px)}
+  .clue-cell .sub{font-family:"Roboto",sans-serif;font-size:.62rem;font-weight:500;color:#93a5d8;letter-spacing:.03em}
+  .clue-cell .dd{position:absolute;top:.3rem;right:.45rem;font-size:.58rem;background:var(--gold);color:#000;border-radius:4px;padding:.05rem .3rem;font-family:"Roboto",sans-serif;font-weight:700}
+  .clue-cell.empty-cell{color:#5f71a8}
+  .corner{display:flex;align-items:center;justify-content:center;color:var(--muted2);font-size:.7rem;text-align:center;padding:.2rem}
+  .mini-btn{background:transparent;border:1px solid var(--border2);color:var(--muted);border-radius:6px;font-size:.72rem;padding:.2rem .5rem;min-height:2rem}
+  .mini-btn:hover{color:#fff;border-color:#555}
+  .section-block{margin-top:1.4rem;padding:1.1rem}
+  .section-block h3{margin:0 0 .3rem;font-size:1.02rem;font-weight:600}
+  .section-block p.hint{margin:0 0 .8rem;color:var(--muted);font-size:.85rem}
+  .team-row{display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem;flex-wrap:wrap}
+  .team-row .dot{width:12px;height:12px;border-radius:50%;flex:none}
+  .team-row input[type=text]{flex:1;min-width:130px}
+  .team-row input[type=number]{width:110px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  @media (max-width:760px){.two-col{grid-template-columns:1fr}}
+  @media (max-width:640px){
+    .board-scroll{padding:.5rem}
+    .ed-board{gap:.3rem}
+    .cat-cell input{font-size:.62rem;padding:.45rem .1rem;min-height:2.6rem}
+    .clue-cell{font-size:.85rem;min-height:3.4rem}
+    .clue-cell .sub{font-size:.52rem}
+    .rowpts input{font-size:.78rem;padding:.35rem 0}
+    .corner{font-size:.55rem}
+    .mini-btn{font-size:.6rem;padding:.15rem .25rem}
+  }
+
+  /* ---------- clue modal (matches JeopardyLabs reference layout) ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(3px);z-index:60;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:1rem .6rem 2rem}
+  .overlay.open{display:flex}
+  .modal{background:#f4f4f5;color:#111;width:min(1060px,100%);border-radius:10px;box-shadow:var(--shadow);overflow:hidden;animation:modalIn .28s cubic-bezier(.2,.9,.3,1.2) both}
+  @keyframes modalIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+  .modal-head{background:#737373;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.65rem 1rem}
+  .modal-head .t{font-size:1.02rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .modal-head button{background:none;border:none;color:#fff;font-style:italic;font-size:.95rem;min-height:2.25rem;padding:.2rem .4rem}
+  .modal-head button:hover{text-decoration:underline}
+  .modal-body{padding:1.1rem 1.1rem .4rem}
+  .pair-block{border:1px solid #d4d4d8;border-radius:10px;padding:.9rem;margin-bottom:1rem;background:#fff}
+  .pair-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.7rem;flex-wrap:wrap}
+  .pair-top .pt{font-weight:700;font-size:.9rem;color:#27272a}
+  .pair-top .pacts{display:flex;gap:.35rem;flex-wrap:wrap}
+  .pbtn{background:#fff;border:1px solid #a1a1aa;color:#27272a;border-radius:6px;font-size:.75rem;padding:.25rem .55rem;min-height:2rem}
+  .pbtn:hover{background:#f4f4f5}
+  .pbtn.red{color:#b91c1c;border-color:#fca5a5}
+  .qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+  @media (max-width:760px){.qa-grid{grid-template-columns:1fr}}
+  .qa-col h4{margin:0 0 .5rem;font-size:1.25rem;font-weight:500;color:#18181b}
+  .rich{border:1px solid #a1a1aa;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .toolbar{display:flex;align-items:center;gap:.1rem;flex-wrap:wrap;border-bottom:1px solid #d4d4d8;padding:.3rem .4rem;background:#fff}
+  .toolbar button{background:none;border:none;color:#18181b;min-width:2.25rem;min-height:2.25rem;border-radius:5px;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;padding:.2rem .35rem}
+  .toolbar button:hover{background:#e4e4e7}
+  .toolbar .sep{width:1px;height:22px;background:#d4d4d8;margin:0 .3rem}
+  .toolbar .tlabel{font-size:.68rem;color:#71717a;width:100%;padding:.1rem .2rem 0}
+  .rich textarea{width:100%;border:none;outline:none;resize:vertical;min-height:170px;padding:.8rem;font-size:1rem;color:#18181b;background:#fff}
+  .rich textarea::placeholder{color:#a1a1aa}
+  .helper{font-size:.92rem;color:#27272a;margin:.55rem 0 0;line-height:1.45}
+  .media-zone{margin-top:.6rem}
+  .media-preview{border:1px solid #d4d4d8;border-radius:8px;padding:.5rem;background:#fafafa;display:none}
+  .media-preview.show{display:block;animation:viewIn .25s ease both}
+  .media-preview img{max-width:100%;max-height:190px;border-radius:6px;display:block}
+  .media-preview video{max-width:100%;max-height:210px;border-radius:6px;display:block;width:100%}
+  .media-preview .mrow{display:flex;gap:.4rem;margin-top:.5rem;flex-wrap:wrap;align-items:center}
+  .media-preview .mname{font-size:.75rem;color:#52525b;word-break:break-all;flex:1;min-width:120px}
+  .modal-foot{padding:.4rem 1.1rem 1.2rem;text-align:center}
+  .modal-foot .row1{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;align-items:center;margin-bottom:.8rem}
+  .dd-toggle{display:inline-flex;gap:.5rem;align-items:center;font-size:.9rem;color:#27272a;cursor:pointer;padding:.4rem .2rem;min-height:2.25rem}
+  .dd-toggle input{width:20px;height:20px;accent-color:#111}
+  .pts-edit{display:inline-flex;gap:.4rem;align-items:center;font-size:.9rem;color:#27272a}
+  .pts-edit input{width:100px;border:1px solid #a1a1aa;border-radius:6px;padding:.4rem .5rem;font-size:.95rem}
+  .continue-btn{background:#fff;border:2px solid #52525b;color:#111;font-size:1.05rem;padding:.5rem 1.6rem;border-radius:4px;min-height:2.75rem;font-weight:500}
+  .continue-btn:hover{background:#18181b;color:#fff}
+  .url-row{display:none;gap:.4rem;margin-top:.5rem}
+  .url-row.show{display:flex}
+  .url-row input{flex:1;border:1px solid #a1a1aa;border-radius:6px;padding:.45rem .6rem;font-size:.9rem;min-width:0}
+
+  /* ---------- play ---------- */
+  .play-head{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin-bottom:.9rem}
+  .play-head h2{margin:0;font-size:1.35rem;font-weight:700;letter-spacing:-.01em}
+  .play-board{display:grid;gap:.4rem}
+  .play-cat{background:var(--blue);border:1px solid var(--blue2);border-radius:8px;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;text-transform:uppercase;font-size:clamp(.6rem,1.8vw,.95rem);padding:.6rem .3rem;min-height:3.6rem;letter-spacing:.02em;word-break:break-word}
+  .play-cell{background:var(--blue);border:1px solid var(--blue2);border-radius:8px;color:var(--gold);font-family:"Roboto Mono",monospace;font-weight:700;font-size:clamp(.95rem,3vw,1.7rem);min-height:4.4rem;display:flex;align-items:center;justify-content:center;transition:transform .12s, background .15s;width:100%;position:relative}
+  .play-cell:hover:not(:disabled){background:var(--blue2);transform:translateY(-2px)}
+  .play-cell:disabled{background:#070b1d;color:#2c3a66;cursor:default}
+  .play-cell.done{background:#0b0f1f;color:#9a8438;border-color:#2a2a2a;flex-direction:column;gap:.1rem;line-height:1.1}
+  .play-cell.done:hover{background:#16295e;color:var(--gold);border-color:var(--gold-dim)}
+  .play-cell .done-badge{font-family:"Roboto",sans-serif;font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a1a1a1;display:flex;align-items:center;gap:.25rem}
+  .play-cell.done:hover .done-badge{color:var(--gold)}
+  .play-cell .revisit-hint{font-family:"Roboto",sans-serif;font-size:.58rem;font-weight:500;color:#666;letter-spacing:.02em}
+  .play-cell.done:hover .revisit-hint{color:#dbe4ff}
+  .play-cell .multi-dot{position:absolute;bottom:.3rem;right:.45rem;font-size:.6rem;font-family:"Roboto",sans-serif;color:#93a5d8;font-weight:500}
+  .review-banner{display:none;align-items:center;gap:.5rem;background:#171204;border:1px solid var(--gold-dim);color:#f5d67a;border-radius:999px;padding:.45rem .9rem;font-size:.82rem;font-weight:600;letter-spacing:.02em;margin-bottom:.9rem;max-width:92vw;text-align:center}
+  .review-banner.show{display:inline-flex;animation:clueIn .35s ease both}
+  .review-section{margin-top:1rem;padding:1rem}
+  .review-section h3{margin:0 0 .25rem;font-size:1rem;font-weight:600}
+  .review-section p.hint{margin:0 0 .8rem;color:var(--muted);font-size:.85rem}
+  .review-list{display:flex;flex-direction:column;gap:.5rem}
+  .review-item{display:flex;gap:.75rem;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.65rem .8rem;text-align:left;width:100%;color:var(--text);flex-wrap:wrap}
+  .review-item:hover{border-color:var(--gold-dim);background:var(--surface3)}
+  .review-item .ri-main{min-width:0;flex:1}
+  .review-item .ri-title{display:block;font-weight:700;font-size:.9rem;color:#fff}
+  .review-item .ri-title .amt{color:var(--gold);font-family:"Roboto Mono",monospace}
+  .review-item .ri-prompt{display:block;color:var(--muted);font-size:.83rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62ch;margin-top:.15rem}
+  .review-item .ri-action{flex:none;display:inline-flex;align-items:center;gap:.3rem;color:var(--gold);font-weight:600;font-size:.85rem;border:1px solid var(--gold-dim);border-radius:999px;padding:.35rem .7rem}
+  .review-empty{color:var(--muted2);font-size:.88rem;border:1px dashed var(--border2);border-radius:8px;padding:.8rem;text-align:center}
+  .scorebar{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:.7rem;margin-top:1rem}
+  .team-card{padding:.8rem .9rem}
+  .team-card .tname{width:100%;background:transparent;border:1px solid transparent;border-radius:6px;color:#fff;font-weight:600;font-size:1rem;padding:.3rem .4rem;outline:none}
+  .team-card .tname:hover{border-color:var(--border2)}
+  .team-card .tname:focus{border-color:#fff;background:var(--surface2)}
+  .team-card .srow{display:flex;align-items:center;gap:.45rem;margin-top:.5rem}
+  .team-card .score{flex:1;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--gold);font-family:"Roboto Mono",monospace;font-weight:700;font-size:1.25rem;text-align:center;padding:.35rem .2rem;outline:none;width:100%}
+  .team-card .score:focus{border-color:var(--gold)}
+  .team-card .score.pop{animation:scorePop .45s ease}
+  @keyframes scorePop{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
+  .team-card .sbtn{width:2.5rem;height:2.5rem;border-radius:8px;border:1px solid var(--border2);background:var(--surface2);color:#fff;font-size:1.15rem;font-weight:700;flex:none;display:flex;align-items:center;justify-content:center}
+  .team-card .sbtn:hover{background:var(--surface3)}
+  .team-card .remove{align-self:flex-start}
+
+  /* ---------- clue overlay in play ---------- */
+  .clue-overlay{position:fixed;inset:0;background:#000;z-index:70;display:none;flex-direction:column}
+  .clue-overlay.open{display:flex}
+  .clue-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.2rem;text-align:center;overflow-y:auto;background:radial-gradient(ellipse at center,#101d42 0%,#060a1c 62%,#000 100%)}
+  .clue-kicker{color:#93a5d8;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.8rem;font-weight:500}
+  .clue-text{font-size:clamp(1.5rem,4.6vw,2.9rem);font-weight:500;line-height:1.3;max-width:900px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.6);animation:clueIn .45s cubic-bezier(.2,.9,.3,1.15) both}
+  @keyframes clueIn{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:none}}
+  .clue-media{margin-top:1.1rem;max-width:min(680px,92vw);animation:clueIn .5s ease both}
+  .clue-media img{max-width:100%;max-height:46vh;border-radius:10px;box-shadow:var(--shadow)}
+  .clue-media video{max-width:100%;max-height:46vh;border-radius:10px;box-shadow:var(--shadow)}
+  .response-wrap{margin-top:1.4rem;perspective:900px;display:none;max-width:900px;width:100%}
+  .response-wrap.show{display:block}
+  .response-card{background:linear-gradient(180deg,#141414,#0a0a0a);border:1px solid var(--gold-dim);border-radius:14px;padding:1.3rem 1.4rem;box-shadow:0 0 0 rgba(232,185,60,0)}
+  .response-wrap.show .response-card{animation:responseFlip .8s cubic-bezier(.2,.85,.3,1.1) both, responseGlow 1.8s ease .55s 2}
+  @keyframes responseFlip{0%{opacity:0;transform:rotateX(-78deg) translateY(26px) scale(.94);filter:brightness(2.4)}55%{opacity:1;filter:brightness(1.5)}100%{opacity:1;transform:rotateX(0) translateY(0) scale(1);filter:brightness(1)}}
+  @keyframes responseGlow{0%,100%{box-shadow:0 0 0 rgba(232,185,60,0)}50%{box-shadow:0 0 44px rgba(232,185,60,.5), inset 0 0 22px rgba(232,185,60,.12)}}
+  .response-label{color:var(--gold);font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;margin-bottom:.5rem}
+  .response-text{font-size:clamp(1.3rem,3.6vw,2.2rem);font-weight:600;color:#fff;line-height:1.3}
+  .response-media{margin-top:.9rem}
+  .response-media img{max-width:100%;max-height:32vh;border-radius:8px}
+  .response-media video{max-width:100%;max-height:32vh;border-radius:8px}
+  .clue-controls{background:#0a0a0a;border-top:1px solid var(--border);padding:.9rem 1rem calc(.9rem + env(safe-area-inset-bottom))}
+  .clue-controls .inner{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:.7rem}
+  .score-actions{display:none;flex-direction:column;gap:.55rem}
+  .score-actions.show{display:flex;animation:viewIn .3s ease both}
+  .score-actions .sa-row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.5rem .6rem}
+  .score-actions .sa-name{font-weight:600;min-width:90px;flex:1;word-break:break-word}
+  .sa-btn{border-radius:8px;border:1px solid var(--border2);padding:.45rem .8rem;font-weight:600;font-size:.88rem;min-height:2.5rem;color:#fff;background:var(--surface2)}
+  .sa-btn.correct{background:var(--green);border-color:var(--green)}
+  .sa-btn.wrong{background:var(--red);border-color:var(--red)}
+  .sa-btn:disabled{opacity:.35}
+  .wager-box{display:none;background:var(--surface);border:1px solid var(--gold-dim);border-radius:12px;padding:1rem;max-width:520px;margin:0 auto;width:100%;text-align:center}
+  .wager-box.show{display:block;animation:clueIn .35s ease both}
+  .wager-box h3{margin:.2rem 0 .6rem;color:var(--gold);letter-spacing:.1em}
+  .toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%) translateY(20px);background:#fff;color:#000;padding:.65rem 1.1rem;border-radius:999px;font-weight:600;font-size:.9rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:all .3s;z-index:99;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  .final-banner{display:none;margin-top:1rem;padding:1rem;text-align:center}
+  .final-banner.show{display:block;animation:clueIn .4s ease both}
+  .standings{margin-top:.6rem;display:flex;flex-direction:column;gap:.4rem}
+  .standings .srow2{display:flex;justify-content:space-between;gap:1rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.55rem .8rem}
+  .standings .amt{color:var(--gold);font-family:"Roboto Mono",monospace;font-weight:700}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- ======================= LIBRARY ======================= -->
+  <section id="view-library" class="view active">
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">J!</div>
+        <div>
+          <h1>Jeopardy Game Maker</h1>
+          <p>Public edition — free, unlimited categories &amp; rows</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn" id="btn-import-top">Import JSON</button>
+        <button class="btn primary" id="btn-new-top">+ New Game</button>
+      </div>
+    </div>
+
+    <div class="lib-head">
+      <div>
+        <h2>My Games</h2>
+        <p>Create a game, host it full-screen, and play it exactly like the show. Games live in this session — use <strong style="color:#fff">Download JSON</strong> to keep a copy you can re-import anywhere.</p>
+      </div>
+    </div>
+
+    <div id="game-list" class="grid"></div>
+    <div id="library-empty" class="empty" style="display:none">
+      <svg class="ic" style="width:40px;height:40px;color:#666" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16M16 4v16"/></svg>
+      <h3>No games yet</h3>
+      <p>Create your first game, or load the sample to see how hosting works.</p>
+      <div class="actions">
+        <button class="btn primary" id="btn-new-empty">+ Create a Game</button>
+        <button class="btn" id="btn-sample">Load Sample Game</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= EDITOR ======================= -->
+  <section id="view-editor" class="view">
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">J!</div>
+        <div>
+          <h1>Game Editor</h1>
+          <p>Tap any tile to edit its questions</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn" id="btn-back-lib">← Library</button>
+        <button class="btn" id="btn-dl-json-ed">Download JSON</button>
+        <button class="btn" id="btn-dl-print-ed">Download Game Sheet</button>
+        <button class="btn gold" id="btn-play-ed">▶ Play / Host</button>
+      </div>
+    </div>
+
+    <input id="game-title" class="title-input" type="text" placeholder="Enter Title" aria-label="Game title" />
+
+    <div class="ed-toolbar" style="margin-top:.8rem">
+      <button class="btn small" id="btn-add-col">+ Add Category</button>
+      <button class="btn small" id="btn-add-row">+ Add Row</button>
+      <span class="chip">Unlimited columns &amp; rows</span>
+      <span class="spacer"></span>
+      <span class="chip gold" id="ed-stats"></span>
+    </div>
+
+    <div class="board-scroll"><div id="ed-board" class="ed-board"></div></div>
+    <p style="color:var(--muted);font-size:.83rem;margin:.6rem .2rem 0">Left column = points for the whole row (editable). Each tile can also have its own custom value, multiple questions, photos, videos, and a Daily Double — tap a tile to edit.</p>
+
+    <div class="card section-block">
+      <h3>Teams</h3>
+      <p class="hint">Rename teams, set starting scores, add or remove teams. These carry into Play — and you can keep editing them while hosting.</p>
+      <div id="ed-teams"></div>
+      <button class="btn small" id="btn-add-team-ed">+ Add Team</button>
+    </div>
+
+    <div class="card section-block">
+      <h3>Final Jeopardy</h3>
+      <p class="hint">Optional closing round. Leave blank to skip it.</p>
+      <div style="margin-bottom:.8rem"><label class="lbl" for="fj-cat">Category</label><input id="fj-cat" class="field" type="text" placeholder="e.g. World Capitals"></div>
+      <div class="two-col">
+        <div><label class="lbl" for="fj-prompt">Question Prompt</label><textarea id="fj-prompt" class="field" rows="3" placeholder="Phrase as a statement…"></textarea></div>
+        <div><label class="lbl" for="fj-response">Correct Response</label><textarea id="fj-response" class="field" rows="3" placeholder="What is…?"></textarea></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= PLAY ======================= -->
+  <section id="view-play" class="view">
+    <div class="play-head">
+      <h2 id="play-title">Game</h2>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn small" id="btn-final" style="display:none">Final Jeopardy</button>
+        <button class="btn small" id="btn-reset-board">Reset Board</button>
+        <button class="btn small" id="btn-add-team-play">+ Team</button>
+        <button class="btn small" id="btn-exit-play">Exit</button>
+      </div>
+    </div>
+    <div id="play-board" class="play-board"></div>
+    <p style="color:var(--muted);font-size:.82rem;margin:.6rem .2rem 0">Finished tiles stay on the board with a <strong style="color:#fff">✓ Done</strong> mark — tap any finished tile to <strong style="color:#fff">revisit</strong> its question and answer again.</p>
+
+    <div class="card review-section" id="review-section">
+      <h3>↺ Revisit a finished question</h3>
+      <p class="hint">Once a question is done, it appears here. Tap it — or tap its tile on the board — to see the prompt and correct response again in review mode. Scores don't change while reviewing; use Replay inside the clue if you want to play it again for points.</p>
+      <div id="review-list" class="review-list"></div>
+    </div>
+
+    <div class="card final-banner" id="final-banner">
+      <h3 style="margin:.2rem 0;color:var(--gold);letter-spacing:.06em">🏆 Final Standings</h3>
+      <div class="standings" id="standings"></div>
+    </div>
+
+    <div id="scorebar" class="scorebar"></div>
+    <p style="color:var(--muted);font-size:.82rem;margin:.7rem .2rem 0">Tap a team's name or score to edit it directly. Use − / + to adjust by 100, or score from inside a clue. Finished questions can be revisited anytime from the board or the list above.</p>
+  </section>
+</div>
+
+<!-- ======================= CLUE EDITOR MODAL ======================= -->
+<div class="overlay" id="clue-overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Edit clue">
+    <div class="modal-head">
+      <span class="t" id="modal-title">Category for 100</span>
+      <button id="btn-close-modal" type="button">Close without Saving [ESC]</button>
+    </div>
+    <div class="modal-body">
+      <div id="pairs-container"></div>
+      <button class="pbtn" id="btn-add-pair" type="button" style="font-size:.88rem;padding:.5rem .9rem">+ Add Another Question to This Tile</button>
+      <p style="color:#52525b;font-size:.85rem;margin:.5rem 0 0">One tile can hold multiple questions — in Play they appear one by one, each scored separately.</p>
+    </div>
+    <div class="modal-foot">
+      <div class="row1">
+        <label class="pts-edit">Points <input type="number" id="modal-points" step="50" min="0"></label>
+        <label class="dd-toggle"><input type="checkbox" id="modal-dd"> Daily Double</label>
+      </div>
+      <button class="continue-btn" id="btn-continue" type="button">Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= PLAY CLUE OVERLAY ======================= -->
+<div class="clue-overlay" id="play-clue">
+  <div class="clue-stage">
+    <div class="review-banner" id="pc-review-banner">↺ Revisiting — this question is already done · Review mode, scores won't change</div>
+    <div class="clue-kicker" id="pc-kicker">Category — $100</div>
+    <div class="clue-text" id="pc-text"></div>
+    <div class="clue-media" id="pc-media"></div>
+    <div class="wager-box" id="wager-box">
+      <h3>DAILY DOUBLE</h3>
+      <p style="color:var(--muted);margin:.2rem 0 .7rem" id="wager-team-label">Choose a team and wager</p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center">
+        <select id="wager-team" class="field" style="width:auto;min-width:150px"></select>
+        <input id="wager-amount" class="field" type="number" min="0" step="50" value="100" style="width:130px" aria-label="Wager amount">
+        <button class="btn gold" id="btn-wager-go">Lock Wager</button>
+      </div>
+    </div>
+    <div class="response-wrap" id="pc-response-wrap">
+      <div class="response-card">
+        <div class="response-label">Correct Response</div>
+        <div class="response-text" id="pc-response"></div>
+        <div class="response-media" id="pc-response-media"></div>
+      </div>
+    </div>
+  </div>
+  <div class="clue-controls">
+    <div class="inner">
+      <div class="score-actions" id="pc-score-actions"></div>
+      <button class="btn" id="btn-replay-clue" style="display:none;width:100%;border-color:var(--gold-dim);color:var(--gold)">↺ Replay this question — play it again &amp; re-score</button>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn primary" id="btn-reveal" style="flex:1;min-width:170px">Reveal Correct Response</button>
+        <button class="btn gold" id="btn-next-q" style="flex:1;min-width:170px;display:none">Next Question →</button>
+        <button class="btn" id="btn-close-clue" style="min-width:130px">Back to Board</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="import-file" accept="application/json,.json" hidden>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+/* ============================== STATE (in-memory, public static edition) ============================== */
+var TEAM_COLORS = ["#e8b93c","#7dd3fc","#86efac","#fda4af","#c4b5fd","#fdba74","#67e8f9","#f9a8d4"];
+var games = [];
+var editingId = null;
+var playState = null;
+var modalCtx = null; // {ci, ri, pairs: deep copy}
+
+function uid(){ return "g" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+}
+/* Render stored text: escape everything, then restore a small safe tag set inserted by the toolbar */
+function renderRich(text){
+  var s = esc(text);
+  var allowed = ["sup","sub","i","em","s","code","strong","b","u"];
+  allowed.forEach(function(tag){
+    var open = new RegExp("&lt;" + tag + "&gt;","gi"), close = new RegExp("&lt;/" + tag + "&gt;","gi");
+    s = s.replace(open, "<"+tag+">").replace(close, "</"+tag+">");
+  });
+  s = s.replace(/&lt;br\s*\/?&gt;/gi,"<br>");
+  return s.replace(/\n/g,"<br>");
+}
+function mediaHTML(media, autoplay){
+  if(!media || !media.src) return "";
+  if(media.type === "video"){
+    return '<video src="' + esc(media.src) + '" controls playsinline ' + (autoplay ? "" : "") + ' preload="metadata"></video>';
+  }
+  return '<img src="' + esc(media.src) + '" alt="Clue media">';
+}
+function newPair(){ return { prompt:"", response:"", promptMedia:null, responseMedia:null }; }
+function newClue(value){ return { value:value, dailyDouble:false, pairs:[newPair()] }; }
+function newGame(title){
+  var cats = ["Science","History","Sports","Movies","Geography"];
+  var rows = [100,200,300,400,500];
+  return {
+    id: uid(),
+    title: title || "Untitled Game",
+    categories: cats.slice(),
+    rowValues: rows.slice(),
+    clues: cats.map(function(){ return rows.map(function(v){ return newClue(v); }); }), // clues[ci][ri]
+    teams: [ {name:"Team 1", score:0}, {name:"Team 2", score:0}, {name:"Team 3", score:0} ],
+    final: { category:"", prompt:"", response:"" },
+    updatedAt: Date.now()
+  };
+}
+function sampleGame(){
+  var g = newGame("Sample: General Knowledge");
+  var data = [
+    ["Science",[["This planet is known as the Red Planet","What is Mars?"],["H2O is the chemical formula for this substance","What is water?"],["This force keeps us on the ground","What is gravity?"],["The powerhouse of the cell","What is the mitochondria?"],["This gas do plants absorb from the air","What is carbon dioxide?"]]],
+    ["History",[["He was the first President of the United States","Who is George Washington?"],["The Titanic sank in this year","What is 1912?"],["This wall fell in 1989, reuniting a country","What is the Berlin Wall?"],["Ancient Egyptians built these triangular tombs","What are the pyramids?"],["World War II ended in this year","What is 1945?"]]],
+    ["Sports",[["A soccer match has this many players per team on the field","What is 11?"],["This sport uses a shuttlecock","What is badminton?"],["The Olympics are held every this many years","What is 4?"],["In tennis, a score of zero is called this","What is love?"],["This country invented basketball","What is the United States (James Naismith, 1891)?"]]],
+    ["Movies",[["He directed Jaws and E.T.","Who is Steven Spielberg?"],["This 1997 film about a ship won 11 Oscars","What is Titanic?"],["\"May the Force be with you\" is from this saga","What is Star Wars?"],["This animated film features a snowman named Olaf","What is Frozen?"],["The first feature-length animated film, from 1937","What is Snow White and the Seven Dwarfs?"]]],
+    ["Geography",[["The capital of Japan","What is Tokyo?"],["The longest river in the world","What is the Nile?"],["This is the largest desert on Earth","What is Antarctica (the Sahara is the largest hot desert)?"],["Mount Everest sits on the border of Nepal and this country","What is China (Tibet)?"],["The smallest continent by land area","What is Australia?"]]]
+  ];
+  data.forEach(function(col, ci){
+    g.categories[ci] = col[0];
+    col[1].forEach(function(qa, ri){
+      g.clues[ci][ri].pairs[0].prompt = qa[0];
+      g.clues[ci][ri].pairs[0].response = qa[1];
+    });
+  });
+  g.clues[1][3].dailyDouble = true;
+  g.final = { category:"World Capitals", prompt:"This capital city is home to the Eiffel Tower", response:"What is Paris?" };
+  return g;
+}
+function getGame(id){ for(var i=0;i<games.length;i++) if(games[i].id===id) return games[i]; return null; }
+function currentGame(){ return getGame(editingId); }
+function clueCount(g){
+  var n=0; g.clues.forEach(function(col){ col.forEach(function(c){ if(c.pairs.some(function(p){return p.prompt.trim()||p.response.trim();})) n++; }); }); return n;
+}
+function showView(name){
+  ["library","editor","play"].forEach(function(v){
+    document.getElementById("view-"+v).classList.toggle("active", v===name);
+  });
+  window.scrollTo(0,0);
+}
+
+/* ============================== LIBRARY ============================== */
+function renderLibrary(){
+  var list = document.getElementById("game-list");
+  var empty = document.getElementById("library-empty");
+  list.innerHTML = "";
+  empty.style.display = games.length ? "none" : "block";
+  games.slice().sort(function(a,b){return b.updatedAt-a.updatedAt;}).forEach(function(g){
+    var filled = clueCount(g);
+    var total = g.categories.length * g.rowValues.length;
+    var card = document.createElement("div");
+    card.className = "card game-card";
+    card.innerHTML =
+      "<h3>" + esc(g.title) + "</h3>" +
+      '<div class="meta"><span class="chip">' + g.categories.length + " categories</span>" +
+      '<span class="chip">' + g.rowValues.length + " rows</span>" +
+      '<span class="chip">' + filled + " / " + total + " clues filled</span>" +
+      '<span class="chip">' + g.teams.length + " teams</span></div>" +
+      '<div class="actions">' +
+        '<button class="btn primary small" data-act="play">▶ Play</button>' +
+        '<button class="btn small" data-act="edit">Edit</button>' +
+        '<button class="btn small" data-act="dup">Duplicate</button>' +
+        '<button class="btn small" data-act="json">JSON</button>' +
+        '<button class="btn small" data-act="sheet">Sheet</button>' +
+        '<button class="btn small danger" data-act="del">Delete</button>' +
+      "</div>";
+    card.querySelectorAll("button").forEach(function(b){
+      b.addEventListener("click", function(){
+        var act = b.getAttribute("data-act");
+        if(act==="play") startPlay(g.id);
+        else if(act==="edit") openEditor(g.id);
+        else if(act==="dup"){ var c = JSON.parse(JSON.stringify(g)); c.id = uid(); c.title = g.title + " (Copy)"; c.updatedAt = Date.now(); games.push(c); renderLibrary(); toast("Game duplicated"); }
+        else if(act==="json") downloadJSON(g);
+        else if(act==="sheet") downloadSheet(g);
+        else if(act==="del"){ if(twoTapDelete(g.title)){ games = games.filter(function(x){return x.id!==g.id;}); renderLibrary(); toast("Game deleted"); } }
+      });
+    });
+    list.appendChild(card);
+  });
+}
+var deleteArm = null;
+function twoTapDelete(title){
+  if(deleteArm === title){ deleteArm = null; return true; }
+  deleteArm = title;
+  toast('Tap Delete again to remove "' + title + '"');
+  setTimeout(function(){ deleteArm = null; }, 3500);
+  return false;
+}
+
+/* ============================== DOWNLOADS ============================== */
+function downloadBlob(blob, filename){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+function safeName(s){ return (s||"jeopardy-game").replace(/[^a-z0-9\- ]/gi,"").trim().replace(/\s+/g,"-").toLowerCase() || "jeopardy-game"; }
+function downloadJSON(g){
+  downloadBlob(new Blob([JSON.stringify(g,null,2)],{type:"application/json"}), safeName(g.title)+".json");
+  toast("JSON downloaded — import it anytime to restore this game");
+}
+function downloadSheet(g){
+  var rows = "";
+  g.categories.forEach(function(cat, ci){
+    g.rowValues.forEach(function(v, ri){
+      var c = g.clues[ci][ri];
+      c.pairs.forEach(function(p, pi){
+        rows += "<tr><td>" + esc(cat) + "</td><td>$" + (c.value||v) + (c.pairs.length>1 ? " ("+(pi+1)+"/"+c.pairs.length+")" : "") + (c.dailyDouble?" ★ Daily Double":"") + "</td><td>" + esc(p.prompt) + "</td><td>" + esc(p.response) + "</td></tr>";
+      });
+    });
+  });
+  var fj = g.final && (g.final.prompt || g.final.response)
+    ? "<h2>Final Jeopardy — " + esc(g.final.category||"") + "</h2><p><strong>Prompt:</strong> " + esc(g.final.prompt) + "</p><p><strong>Response:</strong> " + esc(g.final.response) + "</p>" : "";
+  var html = "<!doctype html><html><head><meta charset='utf-8'><title>" + esc(g.title) + " — Game Sheet</title>" +
+    "<style>body{font-family:Georgia,serif;margin:40px;color:#111}h1{margin-bottom:4px}table{border-collapse:collapse;width:100%;margin-top:16px}th,td{border:1px solid #999;padding:7px 9px;text-align:left;vertical-align:top;font-size:14px}th{background:#eee}</style></head><body>" +
+    "<h1>" + esc(g.title) + "</h1><p>Jeopardy game sheet — every category, value, prompt, and correct response in this game.</p>" +
+    "<table><thead><tr><th>Category</th><th>Value</th><th>Question Prompt</th><th>Correct Response</th></tr></thead><tbody>" + rows + "</tbody></table>" + fj + "</body></html>";
+  downloadBlob(new Blob([html],{type:"text/html"}), safeName(g.title)+"-game-sheet.html");
+  toast("Game sheet downloaded");
+}
+
+/* ============================== EDITOR ============================== */
+function openEditor(id){
+  editingId = id;
+  var g = currentGame();
+  document.getElementById("game-title").value = g.title;
+  document.getElementById("fj-cat").value = g.final.category || "";
+  document.getElementById("fj-prompt").value = g.final.prompt || "";
+  document.getElementById("fj-response").value = g.final.response || "";
+  renderEditorBoard(); renderEditorTeams();
+  showView("editor");
+}
+function syncEditorMeta(){
+  var g = currentGame(); if(!g) return;
+  g.title = document.getElementById("game-title").value || "Untitled Game";
+  g.final.category = document.getElementById("fj-cat").value;
+  g.final.prompt = document.getElementById("fj-prompt").value;
+  g.final.response = document.getElementById("fj-response").value;
+  g.updatedAt = Date.now();
+  document.getElementById("ed-stats").textContent = clueCount(g) + " clues filled · " + g.categories.length + " × " + g.rowValues.length + " board";
+}
+function renderEditorBoard(){
+  var g = currentGame(); if(!g) return;
+  var board = document.getElementById("ed-board");
+  var cols = g.categories.length, rows = g.rowValues.length;
+  board.style.gridTemplateColumns = "minmax(52px,84px) repeat(" + cols + ", minmax(0,1fr))";
+  board.innerHTML = "";
+  // header
+  var corner = document.createElement("div"); corner.className = "corner"; corner.textContent = "PTS ↓ / CAT →"; board.appendChild(corner);
+  g.categories.forEach(function(cat, ci){
+    var cell = document.createElement("div"); cell.className = "cat-cell";
+    var inp = document.createElement("input"); inp.type="text"; inp.value = cat; inp.placeholder = "Category " + (ci+1); inp.setAttribute("aria-label","Category " + (ci+1));
+    inp.addEventListener("input", function(){ g.categories[ci] = inp.value; syncEditorMeta(); });
+    var del = document.createElement("button"); del.className="mini-btn"; del.textContent = "Remove column";
+    del.addEventListener("click", function(){
+      if(g.categories.length<=1){ toast("A game needs at least one category"); return; }
+      g.categories.splice(ci,1); g.clues.splice(ci,1); syncEditorMeta(); renderEditorBoard();
+    });
+    cell.appendChild(inp); cell.appendChild(del); board.appendChild(cell);
+  });
+  // rows
+  g.rowValues.forEach(function(rv, ri){
+    var rpc = document.createElement("div"); rpc.className="rowpts";
+    var pin = document.createElement("input"); pin.type="number"; pin.value=rv; pin.step=50; pin.min=0; pin.setAttribute("aria-label","Points for row "+(ri+1));
+    pin.addEventListener("input", function(){
+      var v = parseInt(pin.value,10); if(isNaN(v)) return;
+      g.rowValues[ri] = v;
+      g.clues.forEach(function(col){ if(col[ri] && !col[ri].customValue) col[ri].value = v; });
+      renderEditorBoardSoft(pin);
+    });
+    pin.addEventListener("change", function(){ renderEditorBoard(); });
+    var del = document.createElement("button"); del.className="mini-btn del"; del.textContent="✕ row";
+    del.addEventListener("click", function(){
+      if(g.rowValues.length<=1){ toast("A game needs at least one row"); return; }
+      g.rowValues.splice(ri,1); g.clues.forEach(function(col){ col.splice(ri,1); }); syncEditorMeta(); renderEditorBoard();
+    });
+    rpc.appendChild(pin); rpc.appendChild(del); board.appendChild(rpc);
+
+    g.categories.forEach(function(cat, ci){
+      var clue = g.clues[ci][ri];
+      var btn = document.createElement("button"); btn.className = "clue-cell" + (clue.pairs.some(function(p){return p.prompt.trim()||p.response.trim();}) ? "" : " empty-cell");
+      var sub = clue.pairs.length>1 ? '<span class="sub">' + clue.pairs.length + " questions</span>" : (clue.pairs[0].prompt.trim() ? '<span class="sub">tap to edit</span>' : '<span class="sub">empty</span>');
+      btn.innerHTML = (clue.dailyDouble ? '<span class="dd">DD</span>' : "") + "$" + (clue.value||rv) + sub;
+      btn.setAttribute("aria-label", "Edit clue " + (cat||("Category "+(ci+1))) + " for " + (clue.value||rv));
+      btn.addEventListener("click", function(){ openClueModal(ci, ri); });
+      board.appendChild(btn);
+    });
+  });
+  syncEditorMeta();
+}
+function renderEditorBoardSoft(focusEl){ /* keep focus in row-points input while typing */ syncEditorMeta(); }
+function renderEditorTeams(){
+  var g = currentGame(); if(!g) return;
+  var wrap = document.getElementById("ed-teams"); wrap.innerHTML = "";
+  g.teams.forEach(function(t, ti){
+    var row = document.createElement("div"); row.className = "team-row";
+    row.innerHTML = '<span class="dot" style="background:' + TEAM_COLORS[ti % TEAM_COLORS.length] + '"></span>';
+    var name = document.createElement("input"); name.type="text"; name.className="field"; name.value=t.name; name.placeholder="Team name"; name.setAttribute("aria-label","Team "+(ti+1)+" name");
+    name.addEventListener("input", function(){ t.name = name.value; });
+    var score = document.createElement("input"); score.type="number"; score.className="field"; score.value=t.score; score.step=50; score.setAttribute("aria-label","Team "+(ti+1)+" starting score");
+    score.addEventListener("input", function(){ var v=parseInt(score.value,10); t.score = isNaN(v)?0:v; });
+    var del = document.createElement("button"); del.className="btn small danger"; del.textContent="Remove";
+    del.addEventListener("click", function(){ if(g.teams.length<=1){ toast("Keep at least one team"); return; } g.teams.splice(ti,1); renderEditorTeams(); });
+    row.appendChild(name); row.appendChild(score); row.appendChild(del);
+    wrap.appendChild(row);
+  });
+}
+
+/* ============================== CLUE MODAL ============================== */
+function toolbarHTML(){
+  return '<div class="toolbar">' +
+    '<button type="button" data-fmt="sup" title="Superscript">x²</button>' +
+    '<button type="button" data-fmt="sub" title="Subscript">x₂</button>' +
+    '<button type="button" data-fmt="i" title="Italic"><em>I</em></button>' +
+    '<button type="button" data-fmt="s" title="Strikethrough">S̶</button>' +
+    '<span class="sep"></span>' +
+    '<button type="button" data-media="image" title="Add image — upload from device or URL">🖼 Image</button>' +
+    '<button type="button" data-media="video" title="Add video — upload from device or URL">🎬 Video</button>' +
+    '<button type="button" data-fmt="math" title="Math (Σ)">Σ</button>' +
+    '<span class="sep"></span>' +
+    '<button type="button" data-fmt="code" title="Code">&lt;/&gt;</button>' +
+  "</div>";
+}
+function buildPairBlock(pair, idx, total){
+  var block = document.createElement("div"); block.className = "pair-block";
+  block.innerHTML =
+    '<div class="pair-top"><span class="pt">Question ' + (idx+1) + (total>1 ? " of " + total : "") + '</span>' +
+    '<span class="pacts">' +
+      '<button type="button" class="pbtn" data-pact="up">↑ Up</button>' +
+      '<button type="button" class="pbtn" data-pact="down">↓ Down</button>' +
+      '<button type="button" class="pbtn red" data-pact="remove">Remove question</button>' +
+    "</span></div>" +
+    '<div class="qa-grid">' +
+      '<div class="qa-col"><h4>Question Prompt</h4>' +
+        '<div class="rich">' + toolbarHTML() + '<textarea data-field="prompt" placeholder="Type something">' + esc(pair.prompt) + "</textarea></div>" +
+        '<p class="helper">It\'s traditional in Jeopardy to phrase this as a statement (ex: The third planet from the sun)</p>' +
+        '<div class="media-zone" data-zone="promptMedia"></div>' +
+      "</div>" +
+      '<div class="qa-col"><h4>Correct Response</h4>' +
+        '<div class="rich">' + toolbarHTML() + '<textarea data-field="response" placeholder="Type something">' + esc(pair.response) + "</textarea></div>" +
+        '<p class="helper">And this is traditionally phrased as a question (ex: What is Earth?)</p>' +
+        '<div class="media-zone" data-zone="responseMedia"></div>' +
+      "</div>" +
+    "</div>";
+  // textareas
+  block.querySelectorAll("textarea").forEach(function(ta){
+    ta.addEventListener("input", function(){ pair[ta.getAttribute("data-field")] = ta.value; });
+  });
+  // pair actions
+  block.querySelectorAll("[data-pact]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var act = b.getAttribute("data-pact");
+      var arr = modalCtx.pairs;
+      if(act==="remove"){ if(arr.length<=1){ toast("A tile needs at least one question"); return; } arr.splice(idx,1); }
+      if(act==="up" && idx>0){ var t=arr[idx-1]; arr[idx-1]=arr[idx]; arr[idx]=t; }
+      if(act==="down" && idx<arr.length-1){ var t2=arr[idx+1]; arr[idx+1]=arr[idx]; arr[idx]=t2; }
+      renderModalPairs();
+    });
+  });
+  // toolbars
+  block.querySelectorAll(".qa-col").forEach(function(col){
+    var field = col.querySelector("textarea").getAttribute("data-field");
+    var mediaKey = field === "prompt" ? "promptMedia" : "responseMedia";
+    col.querySelectorAll("[data-fmt]").forEach(function(b){
+      b.addEventListener("click", function(){ applyFormat(col.querySelector("textarea"), pair, field, b.getAttribute("data-fmt")); });
+    });
+    col.querySelectorAll("[data-media]").forEach(function(b){
+      b.addEventListener("click", function(){ toggleMediaTools(col, pair, mediaKey, b.getAttribute("data-media")); });
+    });
+    renderMediaZone(col.querySelector('[data-zone="'+mediaKey+'"]'), pair, mediaKey);
+  });
+  return block;
+}
+function applyFormat(ta, pair, field, fmt){
+  var start = ta.selectionStart||0, end = ta.selectionEnd||0;
+  var sel = ta.value.slice(start,end) || (fmt==="math" ? "x + y = z" : "text");
+  var wrapped;
+  if(fmt==="math") wrapped = "<code>Σ " + sel + "</code>";
+  else wrapped = "<" + fmt + ">" + sel + "</" + fmt + ">";
+  ta.value = ta.value.slice(0,start) + wrapped + ta.value.slice(end);
+  pair[field] = ta.value;
+  ta.focus(); ta.setSelectionRange(start, start + wrapped.length);
+}
+function toggleMediaTools(col, pair, mediaKey, kind){
+  var zone = col.querySelector('[data-zone="'+mediaKey+'"]');
+  var existing = zone.querySelector(".media-tools");
+  if(existing){ existing.remove(); return; }
+  var tools = document.createElement("div"); tools.className = "media-tools";
+  tools.style.marginTop = ".6rem";
+  tools.innerHTML =
+    '<div style="display:flex;gap:.4rem;flex-wrap:wrap">' +
+      '<button type="button" class="pbtn" data-mt="upload">⬆ Upload ' + (kind==="image" ? "photo" : "video") + ' from device</button>' +
+      '<button type="button" class="pbtn" data-mt="url">Use URL instead</button>' +
+    "</div>" +
+    '<div class="url-row"><input type="url" placeholder="Paste ' + (kind==="image" ? "image" : "video") + ' URL (https://…)"><button type="button" class="pbtn" data-mt="seturl">Set</button></div>' +
+    '<input type="file" hidden accept="' + (kind==="image" ? "image/*" : "video/*") + '">';
+  zone.appendChild(tools);
+  var fileInput = tools.querySelector('input[type="file"]');
+  tools.querySelector('[data-mt="upload"]').addEventListener("click", function(){ fileInput.click(); });
+  fileInput.addEventListener("change", function(){
+    var f = fileInput.files && fileInput.files[0]; if(!f) return;
+    if(f.size > 12*1024*1024){ toast("That file is over 12 MB — pick a smaller one for smooth play"); return; }
+    var reader = new FileReader();
+    reader.onload = function(){
+      pair[mediaKey] = { type: kind, src: String(reader.result), name: f.name };
+      renderModalPairs(); toast((kind==="image"?"Photo":"Video") + " attached");
+    };
+    reader.onerror = function(){ toast("Could not read that file"); };
+    reader.readAsDataURL(f);
+  });
+  tools.querySelector('[data-mt="url"]').addEventListener("click", function(){ tools.querySelector(".url-row").classList.toggle("show"); });
+  tools.querySelector('[data-mt="seturl"]').addEventListener("click", function(){
+    var v = tools.querySelector(".url-row input").value.trim();
+    if(!v) return;
+    pair[mediaKey] = { type: kind, src: v, name: v };
+    renderModalPairs(); toast("Media linked");
+  });
+}
+function renderMediaZone(zone, pair, mediaKey){
+  if(!zone) return;
+  zone.querySelectorAll(".media-preview").forEach(function(n){ n.remove(); });
+  var m = pair[mediaKey];
+  if(!m) return;
+  var prev = document.createElement("div"); prev.className = "media-preview show";
+  prev.innerHTML = mediaHTML(m, false) +
+    '<div class="mrow"><span class="mname">' + esc(m.name || (m.type==="image"?"Photo":"Video")) + '</span>' +
+    '<button type="button" class="pbtn red">Remove</button></div>';
+  prev.querySelector("button").addEventListener("click", function(){ pair[mediaKey] = null; renderModalPairs(); });
+  zone.appendChild(prev);
+}
+function renderModalPairs(){
+  var wrap = document.getElementById("pairs-container");
+  wrap.innerHTML = "";
+  modalCtx.pairs.forEach(function(pair, idx){ wrap.appendChild(buildPairBlock(pair, idx, modalCtx.pairs.length)); });
+}
+function openClueModal(ci, ri){
+  var g = currentGame(); if(!g) return;
+  var clue = g.clues[ci][ri];
+  modalCtx = { ci:ci, ri:ri, pairs: JSON.parse(JSON.stringify(clue.pairs)), value: clue.value || g.rowValues[ri], dailyDouble: !!clue.dailyDouble, wasCustom: !!clue.customValue };
+  document.getElementById("modal-title").textContent = (g.categories[ci] || ("Category " + (ci+1))) + " for " + modalCtx.value;
+  document.getElementById("modal-points").value = modalCtx.value;
+  document.getElementById("modal-dd").checked = modalCtx.dailyDouble;
+  renderModalPairs();
+  document.getElementById("clue-overlay").classList.add("open");
+}
+function closeClueModal(save){
+  var g = currentGame();
+  if(save && g && modalCtx){
+    var clue = g.clues[modalCtx.ci][modalCtx.ri];
+    var pts = parseInt(document.getElementById("modal-points").value,10);
+    if(!isNaN(pts) && pts>=0){ clue.value = pts; clue.customValue = pts !== g.rowValues[modalCtx.ri]; }
+    clue.dailyDouble = document.getElementById("modal-dd").checked;
+    clue.pairs = modalCtx.pairs;
+    g.updatedAt = Date.now();
+    renderEditorBoard();
+    toast("Clue saved");
+  }
+  modalCtx = null;
+  document.getElementById("clue-overlay").classList.remove("open");
+}
+
+/* ============================== PLAY ============================== */
+function startPlay(id){
+  var src = getGame(id); if(!src) return;
+  var g = JSON.parse(JSON.stringify(src)); // session copy so hosting never mutates the saved game
+  playState = {
+    game: g, sourceId: id,
+    used: g.clues.map(function(col){ return col.map(function(){ return false; }); }),
+    teams: g.teams.map(function(t){ return { name:t.name, score:t.score||0 }; }),
+    active: null, finalDone: false
+  };
+  document.getElementById("play-title").textContent = g.title;
+  document.getElementById("btn-final").style.display = (g.final && (g.final.prompt || g.final.response)) ? "" : "none";
+  document.getElementById("final-banner").classList.remove("show");
+  renderPlayBoard(); renderScorebar();
+  showView("play");
+}
+function renderPlayBoard(){
+  var g = playState.game;
+  var board = document.getElementById("play-board");
+  board.style.gridTemplateColumns = "repeat(" + g.categories.length + ", minmax(0,1fr))";
+  board.innerHTML = "";
+  g.categories.forEach(function(cat){
+    var d = document.createElement("div"); d.className="play-cat"; d.textContent = cat || "Category"; board.appendChild(d);
+  });
+  g.rowValues.forEach(function(rv, ri){
+    g.categories.forEach(function(cat, ci){
+      var clue = g.clues[ci][ri];
+      var isDone = !!playState.used[ci][ri];
+      var btn = document.createElement("button"); btn.className="play-cell" + (isDone ? " done" : "");
+      if(isDone){
+        btn.innerHTML = '<span class="done-badge">✓ Done</span><span>$' + (clue.value||rv) + '</span><span class="revisit-hint">Tap to revisit ↺</span>' + (clue.pairs.length>1 ? '<span class="multi-dot">' + clue.pairs.length + " Qs</span>" : "");
+        btn.setAttribute("aria-label", "Revisit " + (cat||"Category") + " for " + (clue.value||rv) + " — already done");
+        btn.title = "Revisit this question";
+      } else {
+        btn.innerHTML = "$" + (clue.value||rv) + (clue.pairs.length>1 ? '<span class="multi-dot">' + clue.pairs.length + " Qs</span>" : "");
+        btn.setAttribute("aria-label", "Open " + (cat||"Category") + " for " + (clue.value||rv));
+      }
+      btn.addEventListener("click", function(){ openPlayClue(ci, ri); });
+      board.appendChild(btn);
+    });
+  });
+  renderReviewList();
+}
+function renderReviewList(){
+  var wrap = document.getElementById("review-list");
+  if(!wrap || !playState) return;
+  var g = playState.game;
+  wrap.innerHTML = "";
+  var doneItems = [];
+  g.categories.forEach(function(cat, ci){
+    g.rowValues.forEach(function(rv, ri){
+      if(playState.used[ci][ri]) doneItems.push({ci:ci, ri:ri, cat:cat, rv:rv, clue:g.clues[ci][ri]});
+    });
+  });
+  if(!doneItems.length){
+    var empty = document.createElement("div"); empty.className = "review-empty";
+    empty.textContent = "No questions finished yet — completed questions will appear here so you can revisit them.";
+    wrap.appendChild(empty);
+    return;
+  }
+  doneItems.forEach(function(item){
+    var firstPrompt = (item.clue.pairs[0] && item.clue.pairs[0].prompt) ? item.clue.pairs[0].prompt : "—";
+    var btn = document.createElement("button"); btn.type = "button"; btn.className = "review-item";
+    btn.setAttribute("aria-label", "Revisit " + (item.cat||"Category") + " for " + (item.clue.value||item.rv));
+    btn.innerHTML = '<span class="ri-main"><span class="ri-title">' + esc(item.cat || "Category") + ' · <span class="amt">$' + (item.clue.value||item.rv) + '</span>' + (item.clue.pairs.length>1 ? ' · ' + item.clue.pairs.length + ' questions' : '') + (item.clue.dailyDouble ? ' · Daily Double' : '') + '</span><span class="ri-prompt">' + esc(firstPrompt) + '</span></span><span class="ri-action">↺ Revisit</span>';
+    (function(ci, ri){ btn.addEventListener("click", function(){ openPlayClue(ci, ri); }); })(item.ci, item.ri);
+    wrap.appendChild(btn);
+  });
+}
+function renderScorebar(popIdx){
+  var wrap = document.getElementById("scorebar"); wrap.innerHTML = "";
+  playState.teams.forEach(function(t, ti){
+    var card = document.createElement("div"); card.className = "card team-card";
+    card.innerHTML =
+      '<div style="display:flex;gap:.4rem;align-items:center"><span class="dot" style="width:12px;height:12px;border-radius:50%;background:' + TEAM_COLORS[ti%TEAM_COLORS.length] + ';flex:none"></span>' +
+      '<input class="tname" type="text" value="' + esc(t.name) + '" aria-label="Team name">' +
+      '<button class="btn small danger remove" title="Remove team">✕</button></div>' +
+      '<div class="srow"><button class="sbtn" data-d="-100">−</button>' +
+      '<input class="score' + (popIdx===ti ? " pop" : "") + '" type="number" value="' + t.score + '" step="50" aria-label="Team score">' +
+      '<button class="sbtn" data-d="100">+</button></div>';
+    card.querySelector(".tname").addEventListener("input", function(e){ t.name = e.target.value; });
+    var scoreInput = card.querySelector(".score");
+    scoreInput.addEventListener("change", function(){ var v = parseInt(scoreInput.value,10); t.score = isNaN(v)?0:v; scoreInput.value = t.score; });
+    scoreInput.addEventListener("keydown", function(e){ if(e.key==="Enter") scoreInput.blur(); });
+    card.querySelectorAll(".sbtn").forEach(function(b){
+      b.addEventListener("click", function(){ t.score += parseInt(b.getAttribute("data-d"),10); renderScorebar(ti); });
+    });
+    card.querySelector(".remove").addEventListener("click", function(){
+      if(playState.teams.length<=1){ toast("Keep at least one team"); return; }
+      playState.teams.splice(ti,1); renderScorebar();
+    });
+    wrap.appendChild(card);
+  });
+}
+function openPlayClue(ci, ri, isFinal){
+  var g = playState.game;
+  var clue = isFinal ? { value:0, dailyDouble:false, pairs:[{prompt:g.final.prompt, response:g.final.response, promptMedia:null, responseMedia:null}] } : g.clues[ci][ri];
+  var isReview = isFinal ? !!playState.finalDone : !!playState.used[ci][ri];
+  playState.active = { ci:ci, ri:ri, clue:clue, pairIdx:0, revealed:false, wager:null, isFinal:!!isFinal, scored:{}, reviewMode:isReview };
+  var banner = document.getElementById("pc-review-banner");
+  if(banner){
+    banner.classList.toggle("show", isReview);
+    banner.textContent = isFinal ? "↺ Revisiting Final Jeopardy — already done · Review mode, scores won't change" : "↺ Revisiting — this question is already done · Review mode, scores won't change";
+  }
+  var replayBtn = document.getElementById("btn-replay-clue");
+  if(replayBtn) replayBtn.style.display = isReview ? "" : "none";
+  document.getElementById("wager-box").classList.remove("show");
+  if(clue.dailyDouble && !isFinal && !isReview){
+    // Daily Double: wager first
+    var sel = document.getElementById("wager-team"); sel.innerHTML = "";
+    playState.teams.forEach(function(t, ti){ var o=document.createElement("option"); o.value=ti; o.textContent=t.name; sel.appendChild(o); });
+    document.getElementById("wager-amount").value = clue.value || g.rowValues[ri];
+    document.getElementById("wager-team-label").textContent = "Pick the team playing this Daily Double and their wager";
+    document.getElementById("wager-box").classList.add("show");
+    document.getElementById("pc-text").textContent = "Daily Double!";
+    document.getElementById("pc-media").innerHTML = "";
+    document.getElementById("pc-kicker").textContent = (g.categories[ci]||"Category") + " — Daily Double";
+    document.getElementById("btn-reveal").style.display = "none";
+  } else {
+    showActivePair();
+  }
+  document.getElementById("play-clue").classList.add("open");
+}
+function showActivePair(){
+  var a = playState.active, g = playState.game;
+  var pair = a.clue.pairs[a.pairIdx];
+  a.revealed = false; a.scored = {};
+  var value = a.wager ? a.wager.amount : (a.clue.value || (a.isFinal ? 0 : g.rowValues[a.ri]));
+  a.currentValue = value;
+  document.getElementById("pc-kicker").textContent =
+    (a.reviewMode ? "↺ Revisit · " : "") +
+    (a.isFinal ? ("Final Jeopardy — " + (g.final.category||"")) : ((g.categories[a.ci]||"Category") + " — $" + (a.clue.value || g.rowValues[a.ri]))) +
+    (a.clue.pairs.length>1 ? " · Question " + (a.pairIdx+1) + " of " + a.clue.pairs.length : "");
+  var banner2 = document.getElementById("pc-review-banner");
+  if(banner2) banner2.classList.toggle("show", !!a.reviewMode);
+  var replayBtn2 = document.getElementById("btn-replay-clue");
+  if(replayBtn2) replayBtn2.style.display = a.reviewMode ? "" : "none";
+  var txt = document.getElementById("pc-text");
+  txt.innerHTML = renderRich(pair.prompt || "—");
+  txt.style.animation = "none"; void txt.offsetWidth; txt.style.animation = "";
+  document.getElementById("pc-media").innerHTML = mediaHTML(pair.promptMedia, false);
+  var rw = document.getElementById("pc-response-wrap");
+  rw.classList.remove("show");
+  document.getElementById("pc-response").innerHTML = renderRich(pair.response || "—");
+  document.getElementById("pc-response-media").innerHTML = mediaHTML(pair.responseMedia, false);
+  document.getElementById("btn-reveal").style.display = "";
+  document.getElementById("btn-reveal").textContent = "Reveal Correct Response";
+  document.getElementById("btn-next-q").style.display = "none";
+  document.getElementById("pc-score-actions").classList.remove("show");
+  document.getElementById("pc-score-actions").innerHTML = "";
+}
+function revealResponse(){
+  var a = playState.active; if(!a || a.revealed) return;
+  a.revealed = true;
+  var rw = document.getElementById("pc-response-wrap");
+  rw.classList.remove("show"); void rw.offsetWidth; rw.classList.add("show"); // restart flip + glow animation
+  document.getElementById("btn-reveal").style.display = "none";
+  // scoring rows — in review mode, show a note instead of live scoring so points aren't double-counted
+  var wrap = document.getElementById("pc-score-actions"); wrap.innerHTML = "";
+  if(a.reviewMode){
+    var note = document.createElement("div"); note.className = "sa-row";
+    note.innerHTML = '<span class="sa-name" style="color:var(--muted)">↺ Review mode — this question was already scored, so scoring is off. Use “Replay this question” below to play it again for points.</span>';
+    wrap.appendChild(note);
+  } else {
+    var teamsToScore = a.wager ? [a.wager.teamIdx] : playState.teams.map(function(_,i){return i;});
+    teamsToScore.forEach(function(ti){
+      var t = playState.teams[ti];
+      var row = document.createElement("div"); row.className = "sa-row";
+      row.innerHTML = '<span class="sa-name">' + esc(t.name) + ' <span style="color:var(--gold);font-family:Roboto Mono,monospace">$' + t.score + "</span></span>" +
+        '<button class="sa-btn correct">✓ Correct +' + a.currentValue + "</button>" +
+        '<button class="sa-btn wrong">✗ Incorrect −' + a.currentValue + "</button>";
+      var bc = row.querySelector(".correct"), bw = row.querySelector(".wrong");
+      bc.addEventListener("click", function(){ applyScore(ti, a.currentValue, row); });
+      bw.addEventListener("click", function(){ applyScore(ti, -a.currentValue, row); });
+      wrap.appendChild(row);
+    });
+  }
+  wrap.classList.add("show");
+  var hasNext = a.pairIdx < a.clue.pairs.length - 1;
+  var nextBtn = document.getElementById("btn-next-q");
+  nextBtn.style.display = "";
+  if(a.reviewMode) nextBtn.textContent = hasNext ? ("Next Question (" + (a.pairIdx+2) + " of " + a.clue.pairs.length + ") →") : "Done Reviewing — Back to Board";
+  else nextBtn.textContent = hasNext ? ("Next Question (" + (a.pairIdx+2) + " of " + a.clue.pairs.length + ") →") : "Done — Back to Board";
+}
+function applyScore(ti, delta, row){
+  if(playState.active.scored[ti]) return;
+  playState.active.scored[ti] = true;
+  playState.teams[ti].score += delta;
+  row.querySelectorAll("button").forEach(function(b){ b.disabled = true; });
+  renderScorebar(ti);
+}
+function closePlayClue(){
+  document.getElementById("play-clue").classList.remove("open");
+  var banner = document.getElementById("pc-review-banner"); if(banner) banner.classList.remove("show");
+  var replayBtn = document.getElementById("btn-replay-clue"); if(replayBtn) replayBtn.style.display = "none";
+  var a = playState.active;
+  var wasReviewOnly = a && a.reviewMode;
+  if(a && !a.isFinal){ playState.used[a.ci][a.ri] = true; }
+  if(a && a.isFinal && !wasReviewOnly){ playState.finalDone = true; showStandings(); }
+  playState.active = null;
+  renderPlayBoard();
+  if(!wasReviewOnly) checkBoardDone();
+}
+function checkBoardDone(){
+  var done = playState.used.every(function(col){ return col.every(Boolean); });
+  if(done && playState.game.final && (playState.game.final.prompt || playState.game.final.response) && !playState.finalDone){
+    toast("Board complete — tap Final Jeopardy when ready");
+  } else if(done){
+    showStandings();
+  }
+}
+function showStandings(){
+  var sorted = playState.teams.slice().sort(function(x,y){return y.score-x.score;});
+  var wrap = document.getElementById("standings"); wrap.innerHTML = "";
+  sorted.forEach(function(t, i){
+    var r = document.createElement("div"); r.className="srow2";
+    r.innerHTML = "<span>" + (i===0?"🏆 ":"") + esc(t.name) + "</span><span class='amt'>$" + t.score + "</span>";
+    wrap.appendChild(r);
+  });
+  document.getElementById("final-banner").classList.add("show");
+}
+
+/* ============================== WIRING ============================== */
+function createAndEdit(){
+  var g = newGame(); games.push(g); openEditor(g.id); toast("New game created — tap tiles to add questions");
+}
+document.getElementById("btn-new-top").addEventListener("click", createAndEdit);
+document.getElementById("btn-new-empty").addEventListener("click", createAndEdit);
+document.getElementById("btn-sample").addEventListener("click", function(){ games.push(sampleGame()); renderLibrary(); toast("Sample game loaded"); });
+document.getElementById("btn-back-lib").addEventListener("click", function(){ syncEditorMeta(); renderLibrary(); showView("library"); });
+document.getElementById("btn-play-ed").addEventListener("click", function(){ syncEditorMeta(); startPlay(editingId); });
+document.getElementById("btn-dl-json-ed").addEventListener("click", function(){ syncEditorMeta(); downloadJSON(currentGame()); });
+document.getElementById("btn-dl-print-ed").addEventListener("click", function(){ syncEditorMeta(); downloadSheet(currentGame()); });
+document.getElementById("game-title").addEventListener("input", syncEditorMeta);
+["fj-cat","fj-prompt","fj-response"].forEach(function(id){ document.getElementById(id).addEventListener("input", syncEditorMeta); });
+document.getElementById("btn-add-col").addEventListener("click", function(){
+  var g = currentGame(); g.categories.push("");
+  g.clues.push(g.rowValues.map(function(v){ return newClue(v); }));
+  syncEditorMeta(); renderEditorBoard();
+});
+document.getElementById("btn-add-row").addEventListener("click", function(){
+  var g = currentGame(); var last = g.rowValues[g.rowValues.length-1] || 0;
+  var nv = last + 100; g.rowValues.push(nv);
+  g.clues.forEach(function(col){ col.push(newClue(nv)); });
+  syncEditorMeta(); renderEditorBoard();
+});
+document.getElementById("btn-add-team-ed").addEventListener("click", function(){
+  var g = currentGame(); g.teams.push({name:"Team " + (g.teams.length+1), score:0}); renderEditorTeams();
+});
+document.getElementById("btn-add-pair").addEventListener("click", function(){ modalCtx.pairs.push(newPair()); renderModalPairs(); });
+document.getElementById("btn-continue").addEventListener("click", function(){ closeClueModal(true); });
+document.getElementById("btn-close-modal").addEventListener("click", function(){ closeClueModal(false); });
+document.getElementById("clue-overlay").addEventListener("click", function(e){ if(e.target === this) closeClueModal(false); });
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape"){
+    if(document.getElementById("clue-overlay").classList.contains("open")) closeClueModal(false);
+    else if(document.getElementById("play-clue").classList.contains("open")) closePlayClue();
+  }
+});
+document.getElementById("btn-reveal").addEventListener("click", revealResponse);
+document.getElementById("btn-replay-clue").addEventListener("click", function(){
+  var a = playState.active; if(!a) return;
+  var ci = a.ci, ri = a.ri, isFinal = a.isFinal;
+  if(!isFinal) playState.used[ci][ri] = false;
+  if(isFinal) playState.finalDone = false;
+  document.getElementById("play-clue").classList.remove("open");
+  playState.active = null;
+  openPlayClue(ci, ri, isFinal);
+  toast("Replaying — scoring is on again");
+});
+document.getElementById("btn-close-clue").addEventListener("click", closePlayClue);
+document.getElementById("btn-next-q").addEventListener("click", function(){
+  var a = playState.active; if(!a) return;
+  if(a.pairIdx < a.clue.pairs.length - 1){ a.pairIdx++; showActivePair(); }
+  else closePlayClue();
+});
+document.getElementById("btn-wager-go").addEventListener("click", function(){
+  var a = playState.active; if(!a) return;
+  var ti = parseInt(document.getElementById("wager-team").value,10);
+  var amt = parseInt(document.getElementById("wager-amount").value,10);
+  if(isNaN(amt) || amt < 0){ toast("Enter a valid wager"); return; }
+  a.wager = { teamIdx: ti, amount: amt };
+  document.getElementById("wager-box").classList.remove("show");
+  document.getElementById("btn-reveal").style.display = "";
+  showActivePair();
+  document.getElementById("pc-kicker").textContent += " · Wager $" + amt + " — " + playState.teams[ti].name;
+});
+document.getElementById("btn-exit-play").addEventListener("click", function(){ renderLibrary(); showView("library"); });
+document.getElementById("btn-reset-board").addEventListener("click", function(){
+  playState.used = playState.game.clues.map(function(col){ return col.map(function(){ return false; }); });
+  playState.finalDone = false;
+  document.getElementById("final-banner").classList.remove("show");
+  renderPlayBoard(); toast("Board reset");
+});
+document.getElementById("btn-add-team-play").addEventListener("click", function(){
+  playState.teams.push({name:"Team " + (playState.teams.length+1), score:0}); renderScorebar();
+});
+document.getElementById("btn-final").addEventListener("click", function(){ openPlayClue(0,0,true); });
+
+var importFile = document.getElementById("import-file");
+document.getElementById("btn-import-top").addEventListener("click", function(){ importFile.click(); });
+importFile.addEventListener("change", function(){
+  var f = importFile.files && importFile.files[0]; if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var data = JSON.parse(String(reader.result));
+      if(!data || !Array.isArray(data.categories) || !Array.isArray(data.clues)) throw new Error("bad");
+      data.id = uid(); data.updatedAt = Date.now();
+      if(!Array.isArray(data.teams) || !data.teams.length) data.teams = [{name:"Team 1",score:0},{name:"Team 2",score:0}];
+      if(!data.final) data.final = {category:"",prompt:"",response:""};
+      data.clues.forEach(function(col){ col.forEach(function(c){ if(!Array.isArray(c.pairs)) c.pairs = [{prompt:c.prompt||"", response:c.response||"", promptMedia:null, responseMedia:null}]; }); });
+      games.push(data); renderLibrary(); toast("Game imported");
+    }catch(e){ toast("That file isn't a valid game JSON"); }
+    importFile.value = "";
+  };
+  reader.readAsText(f);
+});
+
+renderLibrary();
+})();
+</script>
+</body>
+</html>
