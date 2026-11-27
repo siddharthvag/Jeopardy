@@ -197,18 +197,6 @@
   .play-cell .multi-dot{position:absolute;bottom:.3rem;right:.45rem;font-size:.6rem;font-family:"Roboto",sans-serif;color:#93a5d8;font-weight:500}
   .review-banner{display:none;align-items:center;gap:.5rem;background:#171204;border:1px solid var(--gold-dim);color:#f5d67a;border-radius:999px;padding:.45rem .9rem;font-size:.82rem;font-weight:600;letter-spacing:.02em;margin-bottom:.9rem;max-width:92vw;text-align:center}
   .review-banner.show{display:inline-flex;animation:clueIn .35s ease both}
-  .review-section{margin-top:1rem;padding:1rem}
-  .review-section h3{margin:0 0 .25rem;font-size:1rem;font-weight:600}
-  .review-section p.hint{margin:0 0 .8rem;color:var(--muted);font-size:.85rem}
-  .review-list{display:flex;flex-direction:column;gap:.5rem}
-  .review-item{display:flex;gap:.75rem;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.65rem .8rem;text-align:left;width:100%;color:var(--text);flex-wrap:wrap}
-  .review-item:hover{border-color:var(--gold-dim);background:var(--surface3)}
-  .review-item .ri-main{min-width:0;flex:1}
-  .review-item .ri-title{display:block;font-weight:700;font-size:.9rem;color:#fff}
-  .review-item .ri-title .amt{color:var(--gold);font-family:"Roboto Mono",monospace}
-  .review-item .ri-prompt{display:block;color:var(--muted);font-size:.83rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62ch;margin-top:.15rem}
-  .review-item .ri-action{flex:none;display:inline-flex;align-items:center;gap:.3rem;color:var(--gold);font-weight:600;font-size:.85rem;border:1px solid var(--gold-dim);border-radius:999px;padding:.35rem .7rem}
-  .review-empty{color:var(--muted2);font-size:.88rem;border:1px dashed var(--border2);border-radius:8px;padding:.8rem;text-align:center}
   .scorebar{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:.7rem;margin-top:1rem}
   .team-card{padding:.8rem .9rem}
   .team-card .tname{width:100%;background:transparent;border:1px solid transparent;border-radius:6px;color:#fff;font-weight:600;font-size:1rem;padding:.3rem .4rem;outline:none}
@@ -370,19 +358,13 @@
     <div id="play-board" class="play-board"></div>
     <p style="color:var(--muted);font-size:.82rem;margin:.6rem .2rem 0">Finished tiles stay on the board with a <strong style="color:#fff">✓ Done</strong> mark — tap any finished tile to <strong style="color:#fff">revisit</strong> its question and answer again.</p>
 
-    <div class="card review-section" id="review-section">
-      <h3>↺ Revisit a finished question</h3>
-      <p class="hint">Once a question is done, it appears here. Tap it — or tap its tile on the board — to see the prompt and correct response again in review mode. Scores don't change while reviewing; use Replay inside the clue if you want to play it again for points.</p>
-      <div id="review-list" class="review-list"></div>
-    </div>
-
     <div class="card final-banner" id="final-banner">
       <h3 style="margin:.2rem 0;color:var(--gold);letter-spacing:.06em">🏆 Final Standings</h3>
       <div class="standings" id="standings"></div>
     </div>
 
     <div id="scorebar" class="scorebar"></div>
-    <p style="color:var(--muted);font-size:.82rem;margin:.7rem .2rem 0">Tap a team's name or score to edit it directly. Use − / + to adjust by 100, or score from inside a clue. Finished questions can be revisited anytime from the board or the list above.</p>
+    <p style="color:var(--muted);font-size:.82rem;margin:.7rem .2rem 0">Tap a team's name or score to edit it directly. Use − / + to adjust by 100, or score from inside a clue. Finished questions can be revisited anytime by tapping their tile on the board.</p>
   </section>
 </div>
 
@@ -892,33 +874,6 @@ function renderPlayBoard(){
       btn.addEventListener("click", function(){ openPlayClue(ci, ri); });
       board.appendChild(btn);
     });
-  });
-  renderReviewList();
-}
-function renderReviewList(){
-  var wrap = document.getElementById("review-list");
-  if(!wrap || !playState) return;
-  var g = playState.game;
-  wrap.innerHTML = "";
-  var doneItems = [];
-  g.categories.forEach(function(cat, ci){
-    g.rowValues.forEach(function(rv, ri){
-      if(playState.used[ci][ri]) doneItems.push({ci:ci, ri:ri, cat:cat, rv:rv, clue:g.clues[ci][ri]});
-    });
-  });
-  if(!doneItems.length){
-    var empty = document.createElement("div"); empty.className = "review-empty";
-    empty.textContent = "No questions finished yet — completed questions will appear here so you can revisit them.";
-    wrap.appendChild(empty);
-    return;
-  }
-  doneItems.forEach(function(item){
-    var firstPrompt = (item.clue.pairs[0] && item.clue.pairs[0].prompt) ? item.clue.pairs[0].prompt : "—";
-    var btn = document.createElement("button"); btn.type = "button"; btn.className = "review-item";
-    btn.setAttribute("aria-label", "Revisit " + (item.cat||"Category") + " for " + (item.clue.value||item.rv));
-    btn.innerHTML = '<span class="ri-main"><span class="ri-title">' + esc(item.cat || "Category") + ' · <span class="amt">$' + (item.clue.value||item.rv) + '</span>' + (item.clue.pairs.length>1 ? ' · ' + item.clue.pairs.length + ' questions' : '') + (item.clue.dailyDouble ? ' · Daily Double' : '') + '</span><span class="ri-prompt">' + esc(firstPrompt) + '</span></span><span class="ri-action">↺ Revisit</span>';
-    (function(ci, ri){ btn.addEventListener("click", function(){ openPlayClue(ci, ri); }); })(item.ci, item.ri);
-    wrap.appendChild(btn);
   });
 }
 function renderScorebar(popIdx){
