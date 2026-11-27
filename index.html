@@ -252,6 +252,28 @@
   .standings{margin-top:.6rem;display:flex;flex-direction:column;gap:.4rem}
   .standings .srow2{display:flex;justify-content:space-between;gap:1rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.55rem .8rem}
   .standings .amt{color:var(--gold);font-family:"Roboto Mono",monospace;font-weight:700}
+  /* ---------- share ---------- */
+  .share-note{font-size:.86rem;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.7rem .9rem;margin:0 0 1rem;line-height:1.5}
+  .share-note strong{color:#fff}
+  .shared-banner{display:none;border:1px solid var(--gold-dim);background:#171204;border-radius:12px;padding:1rem 1.1rem;margin-bottom:1rem;box-shadow:var(--shadow-sm)}
+  .shared-banner.show{display:block;animation:viewIn .35s ease both}
+  .shared-banner h3{margin:.1rem 0 .3rem;font-size:1.05rem}
+  .shared-banner p{margin:0 0 .7rem;color:#d6c27a;font-size:.9rem;line-height:1.5}
+  .import-share{padding:1rem 1.1rem;margin-bottom:1rem}
+  .import-share h3{margin:0 0 .3rem;font-size:1rem}
+  .import-share p{margin:0 0 .7rem;color:var(--muted);font-size:.86rem;line-height:1.5}
+  .import-share .row{display:flex;gap:.5rem;flex-wrap:wrap}
+  .import-share textarea{flex:1;min-width:220px;min-height:2.6rem;resize:vertical}
+  .share-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:80;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:1.2rem .7rem 2rem}
+  .share-overlay.open{display:flex}
+  .share-modal{background:var(--surface);border:1px solid var(--border2);color:var(--text);width:min(720px,100%);border-radius:14px;box-shadow:var(--shadow);padding:1.2rem;animation:modalIn .25s ease both}
+  .share-modal h3{margin:.1rem 0 .4rem;font-size:1.2rem}
+  .share-modal p{color:var(--muted);font-size:.9rem;line-height:1.55;margin:.3rem 0 .8rem}
+  .share-modal label.lbl{margin-top:1rem}
+  .share-modal textarea{width:100%;background:#000;border:1px solid var(--border2);border-radius:8px;color:#fff;padding:.6rem .7rem;font-size:.78rem;line-height:1.45;word-break:break-all;resize:vertical}
+  .share-modal .copy-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+  .share-warn{display:none;background:#2a1400;border:1px solid #7a4a00;color:#ffd591;border-radius:8px;padding:.6rem .8rem;font-size:.84rem;line-height:1.5;margin-top:.8rem}
+  .share-warn.show{display:block}
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
@@ -279,7 +301,29 @@
     <div class="lib-head">
       <div>
         <h2>My Games</h2>
-        <p>Create a game, host it full-screen, and play it exactly like the show. Games live in this session — use <strong style="color:#fff">Download JSON</strong> to keep a copy you can re-import anywhere.</p>
+        <p>Create a game, host it full-screen, and play it exactly like the show.</p>
+      </div>
+    </div>
+
+    <p class="share-note"><strong>Saved in this browser only</strong> — a game you create here isn't visible to other people automatically. Use <strong>Share game</strong> on any game to copy a link or code that contains the whole game, so anyone who opens it gets that exact game. Or use Download JSON to keep a file copy.<br><strong>Before updating or redeploying this site, use Download JSON on each game as a backup, just in case</strong> — your saved games stay in this browser across updates, and the JSON backup lets you re-import a game anywhere if anything ever goes wrong.</p>
+
+    <div id="shared-banner" class="shared-banner" role="status">
+      <div class="chip gold" style="margin-bottom:.4rem">Shared with you</div>
+      <h3 id="shared-title">Shared Game</h3>
+      <p id="shared-desc">Someone shared this game with you by link. You can play it right now, or save a copy to your games in this browser.</p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn primary small" id="btn-shared-play">▶ Play this shared game</button>
+        <button class="btn gold small" id="btn-shared-save">Save this shared game to my games</button>
+        <button class="btn small" id="btn-shared-dismiss">Dismiss</button>
+      </div>
+    </div>
+
+    <div class="card import-share" id="import-share-box">
+      <h3>Open a shared game</h3>
+      <p>Paste a share link or share code someone sent you — the whole game is inside it, no account or server needed.</p>
+      <div class="row">
+        <textarea id="share-paste-input" class="field" placeholder="Paste share link (https://…#g=…) or share code here" aria-label="Paste share link or code"></textarea>
+        <button class="btn primary" id="btn-load-share" style="align-self:flex-start">Load shared game</button>
       </div>
     </div>
 
@@ -307,6 +351,7 @@
       </div>
       <div class="top-actions">
         <button class="btn" id="btn-back-lib">← Library</button>
+        <button class="btn" id="btn-share-ed">🔗 Share game</button>
         <button class="btn" id="btn-dl-json-ed">Download JSON</button>
         <button class="btn" id="btn-dl-print-ed">Download Game Sheet</button>
         <button class="btn gold" id="btn-play-ed">▶ Play / Host</button>
@@ -349,6 +394,7 @@
     <div class="play-head">
       <h2 id="play-title">Game</h2>
       <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn small" id="btn-share-play">🔗 Share game</button>
         <button class="btn small" id="btn-final" style="display:none">Final Jeopardy</button>
         <button class="btn small" id="btn-reset-board">Reset Board</button>
         <button class="btn small" id="btn-add-team-play">+ Team</button>
@@ -427,13 +473,38 @@
   </div>
 </div>
 
+<!-- ======================= SHARE MODAL ======================= -->
+<div class="share-overlay" id="share-overlay">
+  <div class="share-modal" role="dialog" aria-modal="true" aria-label="Share game">
+    <div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start">
+      <div><h3>Share this game</h3><p style="margin:0">Anyone who opens this link gets the exact game — title, categories, every clue &amp; answer, points, teams, Daily Doubles and Final Jeopardy. No login, no server: the game travels inside the link itself.</p></div>
+      <button class="btn small" id="btn-close-share" style="flex:none">✕ Close</button>
+    </div>
+    <label class="lbl" for="share-link-out">Share link — send this to the other person</label>
+    <textarea id="share-link-out" rows="4" readonly></textarea>
+    <div class="copy-row">
+      <button class="btn primary small" id="btn-copy-link">Copy share link</button>
+      <button class="btn small" id="btn-copy-link2">Select link</button>
+    </div>
+    <label class="lbl" for="share-code-out">Share code — same game data, without the web address</label>
+    <textarea id="share-code-out" rows="4" readonly></textarea>
+    <div class="copy-row">
+      <button class="btn primary small" id="btn-copy-code">Copy share code</button>
+      <span style="color:var(--muted);font-size:.84rem;align-self:center">The other person pastes this code into “Open a shared game” on the home screen.</span>
+    </div>
+    <div class="share-warn" id="share-warn">This link is very long because the game contains uploaded photos/videos stored inside it. If a chat app cuts the link off, use Download JSON instead and send the file — or remove large media and share again.</div>
+    <p style="margin-top:1rem">Tip for Vercel / GitHub Pages hosting: the link works on any copy of this same page. Share the link from your hosted site and the other person will open your hosted site with your game loaded.</p>
+    <p><strong style="color:#fff">Backup before you update:</strong> before redeploying or updating this site, use <strong style="color:#fff">Download JSON</strong> on each game as a backup, just in case. Saved games are kept in the browser and are migrated automatically by new versions — the JSON file is your extra safety copy.</p>
+  </div>
+</div>
+
 <input type="file" id="import-file" accept="application/json,.json" hidden>
 <div class="toast" id="toast"></div>
 
 <script>
 (function(){
 "use strict";
-/* ============================== STATE (in-memory, public static edition) ============================== */
+/* ============================== STATE (public static edition — saved games persist in this browser, see STORAGE below) ============================== */
 var TEAM_COLORS = ["#e8b93c","#7dd3fc","#86efac","#fda4af","#c4b5fd","#fdba74","#67e8f9","#f9a8d4"];
 var games = [];
 var editingId = null;
@@ -513,8 +584,209 @@ function showView(name){
   window.scrollTo(0,0);
 }
 
+/* ============================== STORAGE — backward-compatible, never clears ==============================
+   Compatibility promise: redeploying a new version must NOT delete existing games.
+   - We NEVER wipe or clear the browser store and NEVER delete a stored key.
+   - The canonical key below is stable. Earlier builds / hosted copies may have used
+     a different key, so on load we also check every known legacy key AND scan all
+     remaining keys for anything that looks like a saved Jeopardy game, then
+     migrate it in place (same id/title kept, stored value rewritten in the
+     current format under both its original key and the canonical key). */
+var STORAGE_KEY = "jeopardy-game-maker-public:games:v1";
+var LEGACY_STORAGE_KEYS = [
+  STORAGE_KEY,
+  "jeopardy-game-maker-public:games",
+  "jeopardy-game-maker:games",
+  "jeopardyGames",
+  "jeopardy-games",
+  "jeopardy_game_maker_games",
+  "jeopardyMakerGames",
+  "myGames",
+  "games"
+];
+var storageSourceKeys = []; // keys we loaded games from — we keep writing back to them (migrate in place)
+var storageReady = false;
+var persistWarned = false;
+function looksLikeGame(o){
+  return !!o && typeof o === "object" && !Array.isArray(o) &&
+    (Array.isArray(o.clues) || Array.isArray(o.categories) || Array.isArray(o.questions)) &&
+    (typeof o.title === "string" || Array.isArray(o.categories));
+}
+function extractGamesFromParsed(parsed){
+  if(Array.isArray(parsed)) return parsed.filter(looksLikeGame);
+  if(parsed && typeof parsed === "object"){
+    if(Array.isArray(parsed.games)) return parsed.games.filter(looksLikeGame);
+    if(looksLikeGame(parsed)) return [parsed];
+  }
+  return [];
+}
+/* Migrate ONE game from any older format to the current format, in place.
+   Old format differences handled: clue without `pairs` (plain prompt/response
+   fields), pair media under image/video keys, categories as {name} objects,
+   teams as plain strings, missing rowValues / final / teams, missing ids. */
+function migrateGame(old){
+  if(!looksLikeGame(old)) return null;
+  var cats = [];
+  if(Array.isArray(old.categories)){
+    cats = old.categories.map(function(c){ return (c && typeof c === "object") ? String(c.name || c.title || "") : String(c == null ? "" : c); });
+  }
+  if(!cats.length) cats = ["Category 1"];
+  var rowValues = [];
+  if(Array.isArray(old.rowValues) && old.rowValues.length){
+    rowValues = old.rowValues.map(function(v){ var n = parseInt(v, 10); return isNaN(n) ? 100 : n; });
+  }
+  // Build clues grid [ci][ri]
+  var rawClues = Array.isArray(old.clues) ? old.clues : null;
+  if(!rawClues && Array.isArray(old.questions)){
+    // Very old flat list: {categoryIndex/category, value/points, prompt, response}
+    rawClues = cats.map(function(){ return []; });
+    old.questions.forEach(function(q){
+      var ci = (typeof q.categoryIndex === "number") ? q.categoryIndex : cats.indexOf(q.category);
+      if(ci < 0) ci = 0;
+      var rv = parseInt(q.value || q.points, 10); if(isNaN(rv)) rv = 100;
+      if(rowValues.indexOf(rv) < 0) rowValues.push(rv);
+      rawClues[ci].push({ value: rv, prompt: q.prompt || q.question || "", response: q.response || q.answer || "" });
+    });
+    rawClues.forEach(function(col){ col.sort(function(a,b){ return a.value - b.value; }); });
+  }
+  if(!rowValues.length){
+    var derived = [];
+    if(rawClues) rawClues.forEach(function(col){ if(Array.isArray(col)) col.forEach(function(c){ var v = c && parseInt(c.value, 10); if(!isNaN(v) && derived.indexOf(v) < 0) derived.push(v); }); });
+    rowValues = derived.length ? derived.sort(function(a,b){ return a-b; }) : [100,200,300,400,500];
+  }
+  var clues = cats.map(function(_, ci){
+    return rowValues.map(function(rv, ri){
+      var src = (rawClues && Array.isArray(rawClues[ci])) ? rawClues[ci][ri] : null;
+      if(!src || typeof src !== "object") return newClue(rv);
+      var pairs;
+      if(Array.isArray(src.pairs) && src.pairs.length){
+        pairs = src.pairs.map(function(p){
+          p = p || {};
+          return {
+            prompt: String(p.prompt == null ? "" : p.prompt),
+            response: String(p.response == null ? "" : p.response),
+            promptMedia: p.promptMedia || (p.promptImage ? {type:"image", src:p.promptImage, name:""} : null) || (p.promptVideo ? {type:"video", src:p.promptVideo, name:""} : null),
+            responseMedia: p.responseMedia || (p.responseImage ? {type:"image", src:p.responseImage, name:""} : null) || (p.responseVideo ? {type:"video", src:p.responseVideo, name:""} : null)
+          };
+        });
+      } else {
+        pairs = [{
+          prompt: String(src.prompt == null ? (src.question || "") : src.prompt),
+          response: String(src.response == null ? (src.answer || "") : src.response),
+          promptMedia: src.promptMedia || null,
+          responseMedia: src.responseMedia || null
+        }];
+      }
+      var val = parseInt(src.value, 10); if(isNaN(val)) val = rv;
+      return { value: val, dailyDouble: !!(src.dailyDouble || src.isDailyDouble), customValue: !!src.customValue, pairs: pairs };
+    });
+  });
+  var teams = [{name:"Team 1", score:0},{name:"Team 2", score:0},{name:"Team 3", score:0}];
+  if(Array.isArray(old.teams) && old.teams.length){
+    teams = old.teams.map(function(t, i){
+      if(typeof t === "string") return { name: t || ("Team " + (i+1)), score: 0 };
+      var s = parseInt(t && t.score, 10);
+      return { name: String((t && t.name) || ("Team " + (i+1))), score: isNaN(s) ? 0 : s };
+    });
+  }
+  var fin = { category:"", prompt:"", response:"" };
+  if(old.final && typeof old.final === "object"){
+    fin = { category: String(old.final.category || ""), prompt: String(old.final.prompt || old.final.question || ""), response: String(old.final.response || old.final.answer || "") };
+  } else if(old.finalJeopardy && typeof old.finalJeopardy === "object"){
+    fin = { category: String(old.finalJeopardy.category || ""), prompt: String(old.finalJeopardy.prompt || ""), response: String(old.finalJeopardy.response || "") };
+  }
+  return {
+    id: (typeof old.id === "string" && old.id) ? old.id : uid(),
+    title: String(old.title || old.name || "Untitled Game"),
+    categories: cats,
+    rowValues: rowValues,
+    clues: clues,
+    teams: teams,
+    final: fin,
+    updatedAt: (typeof old.updatedAt === "number" && old.updatedAt) ? old.updatedAt : (Date.now() - 1000)
+  };
+}
+function persistGames(){
+  if(!storageReady) return;
+  try{
+    var payload = JSON.stringify(games);
+    try{ window.localStorage.setItem(STORAGE_KEY, payload); }catch(e1){ throw e1; }
+    // Migrate in place: keep every original key holding the same migrated data,
+    // so a game loaded from a legacy key is never stranded if an older copy runs.
+    storageSourceKeys.forEach(function(k){
+      if(k && k !== STORAGE_KEY){ try{ window.localStorage.setItem(k, payload); }catch(e2){} }
+    });
+  }catch(e){
+    // Quota (often large uploaded media) or blocked storage: keep playing in
+    // memory, never lose the in-memory games, and tell the user once to back up.
+    if(!persistWarned){
+      persistWarned = true;
+      toast("Browser storage is full/blocked — keep this tab open and use Download JSON as your backup");
+    }
+  }
+}
+var persistTimer = null;
+function persistGamesSoon(){
+  if(!storageReady) return;
+  clearTimeout(persistTimer);
+  persistTimer = setTimeout(persistGames, 250);
+}
+try{
+  window.addEventListener("beforeunload", function(){ persistGames(); });
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "hidden") persistGames(); });
+}catch(e){}
+function loadGamesFromStorage(){
+  var loaded = [];
+  var seenIds = {};
+  storageSourceKeys = [];
+  function absorb(parsed, key){
+    var found = extractGamesFromParsed(parsed);
+    if(!found.length) return;
+    if(key && storageSourceKeys.indexOf(key) < 0) storageSourceKeys.push(key);
+    found.forEach(function(raw){
+      var g = migrateGame(raw);
+      if(!g) return;
+      // Dedupe by preserved id (same game may exist under two keys)
+      var dedupeKey = g.id + "|" + g.title;
+      if(seenIds[dedupeKey]) return;
+      seenIds[dedupeKey] = true;
+      loaded.push(g);
+    });
+  }
+  try{
+    var ls = window.localStorage;
+    if(!ls) { storageReady = true; return; }
+    // 1) Known keys first, in order — exact keys/format from earlier versions win.
+    LEGACY_STORAGE_KEYS.forEach(function(k){
+      try{
+        var v = ls.getItem(k);
+        if(v) absorb(JSON.parse(v), k);
+      }catch(e){ /* unreadable value under this key: leave it untouched, keep going */ }
+    });
+    // 2) Safety net: scan every other key for game-shaped data and rescue it.
+    //    We only READ here — nothing is cleared or removed.
+    try{
+      for(var i = 0; i < ls.length; i++){
+        var key = ls.key(i);
+        if(!key || LEGACY_STORAGE_KEYS.indexOf(key) >= 0) continue;
+        try{
+          var rawVal = ls.getItem(key);
+          if(!rawVal || rawVal.length > 20 * 1024 * 1024) continue;
+          absorb(JSON.parse(rawVal), key);
+        }catch(e){ /* not JSON / not a game: leave it exactly as it was */ }
+      }
+    }catch(e){}
+  }catch(e){ /* storage blocked (private mode etc.): start empty, in-memory only */ }
+  games = loaded;
+  storageReady = true;
+  // Write the migrated games back immediately (in place, same keys + canonical
+  // key) so the upgrade is durable even if the tab closes before any edit.
+  if(loaded.length) persistGames();
+}
+
 /* ============================== LIBRARY ============================== */
 function renderLibrary(){
+  persistGamesSoon();
   var list = document.getElementById("game-list");
   var empty = document.getElementById("library-empty");
   list.innerHTML = "";
@@ -533,6 +805,7 @@ function renderLibrary(){
       '<div class="actions">' +
         '<button class="btn primary small" data-act="play">▶ Play</button>' +
         '<button class="btn small" data-act="edit">Edit</button>' +
+        '<button class="btn small" data-act="share">🔗 Share game</button>' +
         '<button class="btn small" data-act="dup">Duplicate</button>' +
         '<button class="btn small" data-act="json">JSON</button>' +
         '<button class="btn small" data-act="sheet">Sheet</button>' +
@@ -543,6 +816,7 @@ function renderLibrary(){
         var act = b.getAttribute("data-act");
         if(act==="play") startPlay(g.id);
         else if(act==="edit") openEditor(g.id);
+        else if(act==="share") openShareModal(g);
         else if(act==="dup"){ var c = JSON.parse(JSON.stringify(g)); c.id = uid(); c.title = g.title + " (Copy)"; c.updatedAt = Date.now(); games.push(c); renderLibrary(); toast("Game duplicated"); }
         else if(act==="json") downloadJSON(g);
         else if(act==="sheet") downloadSheet(g);
@@ -594,6 +868,178 @@ function downloadSheet(g){
   toast("Game sheet downloaded");
 }
 
+/* ============================== SHARE BY LINK / CODE (no server) ============================== */
+var sharedPending = null;
+var shareCurrentGame = null;
+function b64urlEncodeBytes(bytes){
+  var bin = ""; var chunk = 0x8000;
+  for(var i=0;i<bytes.length;i+=chunk){ bin += String.fromCharCode.apply(null, bytes.subarray(i, i+chunk)); }
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function b64urlDecodeToBytes(str){
+  var s = String(str).replace(/-/g,"+").replace(/_/g,"/");
+  while(s.length % 4) s += "=";
+  var bin = atob(s);
+  var out = new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function normalizeSharedGame(obj){
+  if(!obj || !Array.isArray(obj.categories) || !Array.isArray(obj.clues)) throw new Error("bad game");
+  var g = {
+    id: uid(),
+    title: obj.title || "Shared Game",
+    categories: obj.categories.slice(),
+    rowValues: Array.isArray(obj.rowValues) && obj.rowValues.length ? obj.rowValues.slice() : (obj.clues[0] ? obj.clues[0].map(function(c,ri){ return c && c.value ? c.value : (ri+1)*100; }) : [100,200,300,400,500]),
+    clues: obj.clues,
+    teams: (Array.isArray(obj.teams) && obj.teams.length) ? obj.teams.map(function(t){ return {name:t.name||"Team", score: typeof t.score==="number"?t.score:0}; }) : [{name:"Team 1",score:0},{name:"Team 2",score:0},{name:"Team 3",score:0}],
+    final: obj.final && typeof obj.final==="object" ? {category:obj.final.category||"", prompt:obj.final.prompt||"", response:obj.final.response||""} : {category:"",prompt:"",response:""},
+    updatedAt: Date.now()
+  };
+  // Ensure clues grid matches categories x rows and pairs exist
+  g.clues.forEach(function(col,ci){
+    if(!Array.isArray(col)) g.clues[ci]=[];
+    g.rowValues.forEach(function(rv,ri){
+      if(!g.clues[ci][ri]) g.clues[ci][ri]=newClue(rv);
+      var c=g.clues[ci][ri];
+      if(!Array.isArray(c.pairs) || !c.pairs.length){
+        c.pairs=[{prompt:c.prompt||"", response:c.response||"", promptMedia:c.promptMedia||null, responseMedia:c.responseMedia||null}];
+      } else {
+        c.pairs=c.pairs.map(function(p){ return {prompt:p.prompt||"", response:p.response||"", promptMedia:p.promptMedia||null, responseMedia:p.responseMedia||null}; });
+      }
+      if(typeof c.value!=="number") c.value=rv;
+    });
+  });
+  return g;
+}
+async function encodeGamePayload(game){
+  var slim = { title:game.title, categories:game.categories, rowValues:game.rowValues, clues:game.clues, teams:game.teams, final:game.final };
+  var json = JSON.stringify(slim);
+  var bytes = new TextEncoder().encode(json);
+  var prefix = "u."; var payloadBytes = bytes;
+  try{
+    if(window.CompressionStream){
+      var cs = new CompressionStream("deflate");
+      var writer = cs.writable.getWriter(); await writer.write(bytes); await writer.close();
+      var buf = await new Response(cs.readable).arrayBuffer();
+      var comp = new Uint8Array(buf);
+      if(comp.length < bytes.length){ payloadBytes = comp; prefix = "z."; }
+    }
+  }catch(e){ /* fall back to uncompressed */ }
+  return prefix + b64urlEncodeBytes(payloadBytes);
+}
+async function decodeGamePayload(payload){
+  var raw = String(payload||"").trim();
+  if(!raw) throw new Error("empty");
+  // If user pasted a full link, extract hash payload
+  var hashIdx = raw.indexOf("#g=");
+  if(hashIdx>=0) raw = raw.slice(hashIdx+3);
+  else {
+    var shareIdx = raw.indexOf("#share=");
+    if(shareIdx>=0) raw = raw.slice(shareIdx+7);
+    else if(raw.indexOf("g=")>=0 && raw.indexOf("http")===0){
+      var m = raw.match(/[?#&]g=([^&\s]+)/); if(m) raw = m[1];
+    }
+  }
+  raw = raw.split(/\s/)[0].replace(/^#/, "");
+  // Share codes may be wrapped with JG1: prefix
+  if(raw.indexOf("JG1:")===0) raw = raw.slice(4);
+  var prefix = ""; var data = raw;
+  if(raw.slice(0,2)==="z." || raw.slice(0,2)==="u."){ prefix = raw.slice(0,2); data = raw.slice(2); }
+  var bytes = b64urlDecodeToBytes(data);
+  var jsonBytes = bytes;
+  if(prefix==="z."){
+    if(!window.DecompressionStream) throw new Error("no decompress");
+    var ds = new DecompressionStream("deflate");
+    var writer2 = ds.writable.getWriter(); await writer2.write(bytes); await writer2.close();
+    var buf2 = await new Response(ds.readable).arrayBuffer();
+    jsonBytes = new Uint8Array(buf2);
+  }
+  var json = new TextDecoder().decode(jsonBytes);
+  var obj = JSON.parse(json);
+  return normalizeSharedGame(obj);
+}
+function baseUrlForShare(){
+  try{ return window.location.href.split("#")[0]; }catch(e){ return ""; }
+}
+async function buildShareLink(game){
+  var payload = await encodeGamePayload(game);
+  var code = "JG1:" + payload;
+  var base = baseUrlForShare();
+  var link = (base ? base : "") + "#g=" + payload;
+  return { payload:payload, code:code, link:link };
+}
+async function copyText(text, successMsg){
+  var done = false;
+  try{ if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); done = true; } }catch(e){}
+  if(!done){
+    try{
+      var ta = document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); done = true;
+    }catch(e){}
+  }
+  toast(done ? successMsg : "Copy didn't work — select the text and copy manually");
+  return done;
+}
+async function openShareModal(game){
+  if(!game){ toast("No game to share yet"); return; }
+  // If sharing from Play, use the live play copy (includes edited teams/scores)
+  shareCurrentGame = game;
+  var linkOut = document.getElementById("share-link-out");
+  var codeOut = document.getElementById("share-code-out");
+  var warn = document.getElementById("share-warn");
+  linkOut.value = "Building link…"; codeOut.value = "";
+  warn.classList.remove("show");
+  document.getElementById("share-overlay").classList.add("open");
+  try{
+    var built = await buildShareLink(game);
+    linkOut.value = built.link;
+    codeOut.value = built.code;
+    if(built.link.length > 6000) warn.classList.add("show");
+  }catch(e){
+    linkOut.value = ""; codeOut.value = "";
+    toast("Could not build share link for this game");
+  }
+}
+function closeShareModal(){ document.getElementById("share-overlay").classList.remove("open"); }
+function showSharedBanner(game){
+  sharedPending = game;
+  var saveBtn = document.getElementById("btn-shared-save"); if(saveBtn) saveBtn.textContent = "Save this shared game to my games";
+  document.getElementById("shared-title").textContent = game.title || "Shared Game";
+  var filled = 0; try{ filled = clueCount(game); }catch(e){}
+  document.getElementById("shared-desc").textContent = "Someone shared “" + (game.title||"Shared Game") + "” with you (" + game.categories.length + " categories · " + filled + " clues filled). Play it now, or save a copy to your games in this browser.";
+  document.getElementById("shared-banner").classList.add("show");
+  showView("library");
+  window.scrollTo(0,0);
+}
+async function loadSharedFromText(text, opts){
+  opts = opts || {};
+  try{
+    var g = await decodeGamePayload(text);
+    if(opts.autoSave){
+      games.push(g); renderLibrary(); showSharedBanner(g);
+      // Banner still offers play; also mark as saved by changing save button state via toast
+      toast("Shared game loaded: " + g.title);
+    } else {
+      showSharedBanner(g);
+      toast("Shared game loaded: " + g.title);
+    }
+    return g;
+  }catch(e){
+    toast("That link / code isn't a valid shared game");
+    return null;
+  }
+}
+async function checkUrlForSharedGame(){
+  var hash = "";
+  try{ hash = window.location.hash || ""; }catch(e){}
+  if(!hash) return;
+  var payload = null;
+  if(hash.indexOf("#g=")===0) payload = hash.slice(3);
+  else if(hash.indexOf("#share=")===0) payload = hash.slice(7);
+  if(!payload) return;
+  await loadSharedFromText(payload, {autoSave:false});
+}
+
 /* ============================== EDITOR ============================== */
 function openEditor(id){
   editingId = id;
@@ -613,6 +1059,7 @@ function syncEditorMeta(){
   g.final.response = document.getElementById("fj-response").value;
   g.updatedAt = Date.now();
   document.getElementById("ed-stats").textContent = clueCount(g) + " clues filled · " + g.categories.length + " × " + g.rowValues.length + " board";
+  persistGamesSoon();
 }
 function renderEditorBoard(){
   var g = currentGame(); if(!g) return;
@@ -1114,19 +1561,66 @@ importFile.addEventListener("change", function(){
   reader.onload = function(){
     try{
       var data = JSON.parse(String(reader.result));
-      if(!data || !Array.isArray(data.categories) || !Array.isArray(data.clues)) throw new Error("bad");
-      data.id = uid(); data.updatedAt = Date.now();
-      if(!Array.isArray(data.teams) || !data.teams.length) data.teams = [{name:"Team 1",score:0},{name:"Team 2",score:0}];
-      if(!data.final) data.final = {category:"",prompt:"",response:""};
-      data.clues.forEach(function(col){ col.forEach(function(c){ if(!Array.isArray(c.pairs)) c.pairs = [{prompt:c.prompt||"", response:c.response||"", promptMedia:null, responseMedia:null}]; }); });
-      games.push(data); renderLibrary(); toast("Game imported");
+      // Backward-compatible: old-format JSON (no pairs, string teams, etc.) migrates too
+      var migrated = migrateGame(data);
+      if(!migrated) throw new Error("bad");
+      migrated.id = uid(); migrated.updatedAt = Date.now();
+      games.push(migrated); renderLibrary(); toast("Game imported");
     }catch(e){ toast("That file isn't a valid game JSON"); }
     importFile.value = "";
   };
   reader.readAsText(f);
 });
 
+/* ---- Share wiring ---- */
+var shareEdBtn = document.getElementById("btn-share-ed");
+if(shareEdBtn) shareEdBtn.addEventListener("click", function(){ syncEditorMeta(); openShareModal(currentGame()); });
+var sharePlayBtn = document.getElementById("btn-share-play");
+if(sharePlayBtn) sharePlayBtn.addEventListener("click", function(){
+  if(playState && playState.game){
+    // Build a shareable game from the live play state (keeps edited team names)
+    var pg = JSON.parse(JSON.stringify(playState.game));
+    pg.teams = playState.teams.map(function(t){ return {name:t.name, score:t.score}; });
+    openShareModal(pg);
+  } else if(editingId){ openShareModal(currentGame()); }
+});
+document.getElementById("btn-close-share").addEventListener("click", closeShareModal);
+document.getElementById("share-overlay").addEventListener("click", function(e){ if(e.target===this) closeShareModal(); });
+document.getElementById("btn-copy-link").addEventListener("click", function(){ copyText(document.getElementById("share-link-out").value, "Share link copied — send it to anyone"); });
+document.getElementById("btn-copy-code").addEventListener("click", function(){ copyText(document.getElementById("share-code-out").value, "Share code copied"); });
+document.getElementById("btn-copy-link2").addEventListener("click", function(){ var ta=document.getElementById("share-link-out"); ta.focus(); ta.select(); toast("Link selected — copy it with Ctrl/Cmd + C"); });
+document.getElementById("btn-load-share").addEventListener("click", async function(){
+  var v = document.getElementById("share-paste-input").value;
+  if(!v.trim()){ toast("Paste a share link or code first"); return; }
+  var g = await loadSharedFromText(v, {autoSave:false});
+  if(g) document.getElementById("share-paste-input").value = "";
+});
+document.getElementById("btn-shared-dismiss").addEventListener("click", function(){
+  sharedPending = null;
+  document.getElementById("shared-banner").classList.remove("show");
+  try{ history.replaceState(null, "", window.location.href.split("#")[0]); }catch(e){}
+});
+document.getElementById("btn-shared-save").addEventListener("click", function(){
+  if(!sharedPending){ toast("No shared game to save"); return; }
+  // Avoid duplicate saves of the same pending object
+  var exists = games.some(function(x){ return x.id===sharedPending.id; });
+  if(!exists){ games.push(sharedPending); }
+  renderLibrary();
+  document.getElementById("shared-desc").textContent = "Saved — “" + (sharedPending.title||"Shared Game") + "” is now in your games below in this browser. You can edit, play, re-share or download it anytime from here.";
+  toast("Saved to your games");
+  // Keep banner visible as confirmation, but change save button label
+  this.textContent = "✓ Saved to my games";
+});
+document.getElementById("btn-shared-play").addEventListener("click", function(){
+  if(!sharedPending){ toast("No shared game to play"); return; }
+  var exists2 = games.some(function(x){ return x.id===sharedPending.id; });
+  if(!exists2){ games.push(sharedPending); renderLibrary(); }
+  startPlay(sharedPending.id);
+});
+
+loadGamesFromStorage();
 renderLibrary();
+checkUrlForSharedGame();
 })();
 </script>
 </body>
